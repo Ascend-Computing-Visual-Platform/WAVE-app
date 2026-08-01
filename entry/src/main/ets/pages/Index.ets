@@ -4,7 +4,6 @@ import { fileIo } from '@kit.CoreFileKit';
 import { http } from '@kit.NetworkKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common } from '@kit.AbilityKit';
-import { router } from '@kit.ArkUI';
 import { preferences } from '@kit.ArkData';
 
 const TAG: string = 'WAVE';
@@ -27,7 +26,7 @@ struct Index {
   @State uploading: boolean = false;
   @State uid: string = 'wave_app';
 
-  private ctx: common.UIAbilityContext = getContext(this) as common.UIAbilityContext;
+  private ctx: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
 
   aboutToAppear(): void {
     this.loadSaved();
@@ -295,7 +294,7 @@ struct Index {
             .borderRadius(24)
             .margin({ top: 24 })
             .onClick(() => {
-              router.pushUrl({ url: 'pages/Settings' });
+              this.getUIContext().getRouter().pushUrl({ url: 'pages/Settings' });
             })
         }
         .width('100%')

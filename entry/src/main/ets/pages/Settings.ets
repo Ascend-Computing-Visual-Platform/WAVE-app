@@ -1,4 +1,3 @@
-import { router } from '@kit.ArkUI';
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { http } from '@kit.NetworkKit';
@@ -16,7 +15,7 @@ struct Settings {
   @State testMsg: string = '';
   @State uid: string = 'wave_app';
 
-  private ctx: common.UIAbilityContext = getContext(this) as common.UIAbilityContext;
+  private ctx: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
 
   aboutToAppear(): void {
     this.load();
@@ -79,7 +78,7 @@ struct Settings {
           .height(40)
           .onClick(() => {
             this.saveAll();
-            router.back();
+            this.getUIContext().getRouter().back();
           })
         Text('Settings')
           .fontSize(20)
@@ -183,7 +182,7 @@ struct Settings {
             .margin({ top: 24 })
             .onClick(() => {
               this.saveAll();
-              router.back();
+              this.getUIContext().getRouter().back();
             })
 
           // Test result
