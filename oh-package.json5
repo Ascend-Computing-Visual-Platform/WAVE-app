@@ -1,0 +1,9 @@
+{
+  "name": "wave_camera",
+  "version": "1.0.0",
+  "description": "WAVE Camera App - Take photos and send to WAVE-cloud",
+  "main": "",
+  "author": "WAVE",
+  "license": "",
+  "dependencies": {}
+}

@@ -1,0 +1,16 @@
+# HarmonyOS DevEco Studio
+/.idea/
+/build/
+/entry/build/
+/.hvigor/
+/local.properties
+/node_modules/
+/.preview/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.local

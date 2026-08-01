@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "WAVE Camera entry module",
+  "main": "",
+  "author": "WAVE",
+  "license": "",
+  "dependencies": {}
+}
