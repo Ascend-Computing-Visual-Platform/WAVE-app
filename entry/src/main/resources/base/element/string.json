@@ -1,18 +1,20 @@
 {
   "string": [
-    { "name": "module_desc", "value": "WAVE camera module" },
-    { "name": "EntryAbility_desc", "value": "WAVE Camera" },
-    { "name": "EntryAbility_label", "value": "WAVE" },
-    { "name": "camera_permission_reason", "value": "Used to take photos for your WAVE projects" },
-    { "name": "internet_permission_reason", "value": "Used to connect to WAVE-cloud API" },
-    { "name": "media_permission_reason", "value": "Used to save and read captured photos" },
-    { "name": "take_photo", "value": "Take Photo" },
-    { "name": "send_to_cloud", "value": "Send to Cloud" },
-    { "name": "settings", "value": "Settings" },
-    { "name": "server_url", "value": "Server URL" },
-    { "name": "dataset_id", "value": "Dataset ID" },
-    { "name": "auth_token", "value": "Auth Token" },
-    { "name": "test_connection", "value": "Test" },
-    { "name": "username_label", "value": "Username" }
+    {
+      "name": "module_desc",
+      "value": "WAVE 云端训练与推理控制台"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "WAVE Phone 主入口"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "WAVE"
+    },
+    {
+      "name": "camera_permission_reason",
+      "value": "用于拍摄并上传抽帧图片到 WAVE 云端推理接口"
+    }
   ]
 }

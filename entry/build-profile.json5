@@ -1,9 +1,17 @@
 {
   "apiType": "stageMode",
   "buildOption": {
+    "arkOptions": {
+      "runtimeOnly": {
+        "packages": []
+      }
+    },
     "resOptions": {
-      "copyCodeResource": {
-        "enable": false
+      "compression": {
+        "media": {
+          "enable": false
+        },
+        "filters": []
       }
     }
   },
@@ -13,10 +21,8 @@
       "arkOptions": {
         "obfuscation": {
           "ruleOptions": {
-            "enable": false,
-            "files": [
-              "./obfuscation-rules.txt"
-            ]
+            "enable": true,
+            "files": ["./obfuscation-rules.txt"]
           }
         }
       }
@@ -25,9 +31,6 @@
   "targets": [
     {
       "name": "default"
-    },
-    {
-      "name": "ohosTest"
     }
   ]
 }

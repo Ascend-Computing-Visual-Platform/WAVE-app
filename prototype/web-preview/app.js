@@ -6,7 +6,7 @@
 // ── State ──────────────────────────────────────────────
 const S = {
   // Auth
-  token: localStorage.getItem('wave_token') || '',
+  token: sessionStorage.getItem('wave_token') || '',
   user: null,
 
   // Connection
@@ -90,7 +90,7 @@ async function checkAuth() {
     }
   } catch (e) { /* token invalid */ }
   S.token = '';
-  localStorage.removeItem('wave_token');
+  sessionStorage.removeItem('wave_token');
   return false;
 }
 
@@ -121,7 +121,7 @@ async function doLogin() {
     if (data.ok) {
       S.token = data.data.access_token;
       S.user = data.data.user;
-      localStorage.setItem('wave_token', S.token);
+      sessionStorage.setItem('wave_token', S.token);
       await loadDatasets();
       S.view = 'main';
       render();
@@ -141,7 +141,7 @@ function doLogout() {
   S.currentImages = [];
   S.capturedBlob = null;
   S.capturedUrl = null;
-  localStorage.removeItem('wave_token');
+  sessionStorage.removeItem('wave_token');
   stopCamera();
   S.view = 'login';
   render();
@@ -172,7 +172,7 @@ async function loadImages() {
     const res = await api(`/datasets/${S.currentDatasetId}/browse?page_size=30`);
     if (res.data.ok) {
       S.currentImages = res.data.data.images || [];
-      S.datasetImageCount = res.data.data.total || S.currentImages.length;
+      S.datasetImageCount = res.data.data.pagination?.total || S.currentImages.length;
     }
   } catch (e) { /* silent */ }
 }
@@ -303,8 +303,14 @@ function discardCapture() {
 }
 
 // ── Image preview modal ────────────────────────────────
+function imageUrl(img) {
+  const value = img.preview_url || img.presign_url || img.thumbnail_url || '';
+  if (!value) return '';
+  try { return new URL(value, S.serverUrl).href; } catch { return value; }
+}
+
 function previewImage(img) {
-  const url = img.presign_url || img.thumbnail_url || '';
+  const url = imageUrl(img);
   if (!url) return;
   // Open image in new tab for simplicity, matching mobile behavior
   window.open(url, '_blank');
@@ -519,8 +525,7 @@ function renderImageGrid() {
   } else {
     S.currentImages.forEach(img => {
       const item = h('div', { class: 'image-grid-item', onclick: () => previewImage(img) });
-      // Use presign_url for authenticated access
-      const url = img.presign_url || img.thumbnail_url || '';
+      const url = imageUrl(img);
       if (url) {
         item.appendChild(h('img', { src: url, loading: 'lazy' }));
       } else {
