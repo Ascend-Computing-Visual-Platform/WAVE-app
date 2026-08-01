@@ -1,72 +1,19 @@
 {
   "string": [
-    {
-      "name": "app_name",
-      "value": "WAVE Camera"
-    },
-    {
-      "name": "module_desc",
-      "value": "WAVE camera module"
-    },
-    {
-      "name": "EntryAbility_desc",
-      "value": "WAVE Camera Entrance"
-    },
-    {
-      "name": "EntryAbility_label",
-      "value": "WAVE"
-    },
-    {
-      "name": "camera_permission_reason",
-      "value": "Used to take photos for your WAVE projects"
-    },
-    {
-      "name": "internet_permission_reason",
-      "value": "Used to upload photos to WAVE-cloud"
-    },
-    {
-      "name": "media_permission_reason",
-      "value": "Used to save captured photos"
-    },
-    {
-      "name": "take_photo",
-      "value": "Take Photo"
-    },
-    {
-      "name": "send_to_cloud",
-      "value": "Send to Cloud"
-    },
-    {
-      "name": "photo_captured",
-      "value": "Photo captured"
-    },
-    {
-      "name": "upload_success",
-      "value": "Upload successful"
-    },
-    {
-      "name": "upload_failed",
-      "value": "Upload failed"
-    },
-    {
-      "name": "no_photo",
-      "value": "No photo taken yet"
-    },
-    {
-      "name": "settings",
-      "value": "Settings"
-    },
-    {
-      "name": "server_url",
-      "value": "Server URL"
-    },
-    {
-      "name": "dataset_id",
-      "value": "Dataset ID"
-    },
-    {
-      "name": "auth_token",
-      "value": "Auth Token"
-    }
+    { "name": "app_name", "value": "WAVE Camera" },
+    { "name": "module_desc", "value": "WAVE camera module" },
+    { "name": "EntryAbility_desc", "value": "WAVE Camera" },
+    { "name": "EntryAbility_label", "value": "WAVE" },
+    { "name": "camera_permission_reason", "value": "Used to take photos for your WAVE projects" },
+    { "name": "internet_permission_reason", "value": "Used to connect to WAVE-cloud API" },
+    { "name": "media_permission_reason", "value": "Used to save and read captured photos" },
+    { "name": "take_photo", "value": "Take Photo" },
+    { "name": "send_to_cloud", "value": "Send to Cloud" },
+    { "name": "settings", "value": "Settings" },
+    { "name": "server_url", "value": "Server URL" },
+    { "name": "dataset_id", "value": "Dataset ID" },
+    { "name": "auth_token", "value": "Auth Token" },
+    { "name": "test_connection", "value": "Test" },
+    { "name": "username_label", "value": "Username" }
   ]
 }
