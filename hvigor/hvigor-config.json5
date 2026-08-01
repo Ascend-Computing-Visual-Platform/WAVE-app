@@ -1,23 +1,22 @@
 {
-  "modelVersion": "6.0.2",
+  "modelVersion": "6.0.0",
   "dependencies": {
   },
   "execution": {
-    // "analyze": "normal",
-    // "daemon": true,
-    // "incremental": true,
-    // "parallel": true,
-    // "typeCheck": false,
-    // "optimizationStrategy": "memory"
+    "analyze": "normal",
+    "daemon": true,
+    "incremental": true,
+    "parallel": true,
+    "typeCheck": false
   },
   "logging": {
-    // "level": "info"
+    "level": "info"
   },
   "debugging": {
-    // "stacktrace": false
+    "stacktrace": false
   },
   "nodeOptions": {
-    // "maxOldSpaceSize": 8192
-    // "exposeGC": true
+    "maxOldSpaceSize": 8192,
+    "exposeGC": true
   }
 }

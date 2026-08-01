@@ -1,18 +1,9 @@
-# HarmonyOS DevEco Studio
-/.idea/
-/build/
-/entry/build/
 /.hvigor/
+/.idea/
 /local.properties
-/node_modules/
+/**/.test/
+/**/build/
 /oh_modules/
-/.preview/
-/hvigor-extends/
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Env / secrets
-.env
-.env.local
+/**/oh_modules/
+*.hap
+*.app

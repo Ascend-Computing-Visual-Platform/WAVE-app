@@ -5,7 +5,6 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
 
 const PORT = process.env.PORT || 3333;
 const ROOT = __dirname;
@@ -49,15 +48,10 @@ const server = http.createServer((req, res) => {
   serveFile(res, filePath);
 });
 
-// Auto-kill existing process on the same port
 server.on('error', (err) => {
   if (err.code === 'EADDRINUSE') {
-    console.log(`  Port ${PORT} in use — killing stale process...`);
-    try { execSync(`fuser -k ${PORT}/tcp`, { stdio: 'ignore' }); } catch {}
-    server.listen(PORT, () => {
-      console.log(`  Restarted on http://localhost:${PORT}\n`);
-      console.log(`  Press Ctrl+C to stop\n`);
-    });
+    console.error(`  Port ${PORT} is already in use. Stop that service or choose another PORT.`);
+    process.exitCode = 1;
   } else {
     throw err;
   }
