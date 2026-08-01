@@ -1,6 +1,5 @@
 {
   "string": [
-    { "name": "app_name", "value": "WAVE Camera" },
     { "name": "module_desc", "value": "WAVE camera module" },
     { "name": "EntryAbility_desc", "value": "WAVE Camera" },
     { "name": "EntryAbility_label", "value": "WAVE" },

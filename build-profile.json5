@@ -5,32 +5,23 @@
       {
         "name": "default",
         "signingConfig": "default",
-        "compileSdkVersion": 17,
-        "compatibleSdkVersion": 12,
-        "targetSdkVersion": 17,
-        "runtimeOS": "HarmonyOS"
+        "targetSdkVersion": "6.0.2(22)",
+        "compatibleSdkVersion": "6.0.2(22)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
       }
     ],
     "buildModeSet": [
       {
-        "name": "debug",
-        "buildOption": {
-          "nativeLib": {
-            "debugSymbol": {
-              "strip": false
-            }
-          }
-        }
+        "name": "debug"
       },
       {
-        "name": "release",
-        "buildOption": {
-          "nativeLib": {
-            "debugSymbol": {
-              "strip": true
-            }
-          }
-        }
+        "name": "release"
       }
     ]
   },
