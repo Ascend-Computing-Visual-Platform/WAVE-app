@@ -2,40 +2,20 @@ import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 
+const DOMAIN: number = 0x0000;
+
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
-    hilog.info(0x0000, 'WAVE', 'Ability onCreate');
-  }
-
-  onDestroy(): void {
-    hilog.info(0x0000, 'WAVE', 'Ability onDestroy');
+    hilog.info(DOMAIN, 'WAVE', '%{public}s', 'EntryAbility created');
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
-    // Main window is created, set main page for this ability
-    hilog.info(0x0000, 'WAVE', 'Ability onWindowStageCreate');
-
-    windowStage.loadContent('pages/Index', (err) => {
-      if (err.code) {
-        hilog.error(0x0000, 'WAVE', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err) ?? '');
+    windowStage.loadContent('pages/Index', (error) => {
+      if (error.code) {
+        hilog.error(DOMAIN, 'WAVE', 'loadContent failed: %{public}d %{public}s', error.code, error.message);
         return;
       }
-      hilog.info(0x0000, 'WAVE', 'Succeeded in loading the content.');
+      hilog.info(DOMAIN, 'WAVE', '%{public}s', 'WAVE page loaded');
     });
-  }
-
-  onWindowStageDestroy(): void {
-    // Main window is destroyed, release UI related resources
-    hilog.info(0x0000, 'WAVE', 'Ability onWindowStageDestroy');
-  }
-
-  onForeground(): void {
-    // Ability has brought to foreground
-    hilog.info(0x0000, 'WAVE', 'Ability onForeground');
-  }
-
-  onBackground(): void {
-    // Ability has back to background
-    hilog.info(0x0000, 'WAVE', 'Ability onBackground');
   }
 }

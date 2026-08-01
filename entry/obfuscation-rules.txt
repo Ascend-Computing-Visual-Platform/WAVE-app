@@ -1,1 +1,1 @@
-# Obfuscation rules for release builds
+# Keep empty until release obfuscation rules are audited.
