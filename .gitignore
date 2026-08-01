@@ -5,12 +5,14 @@
 /.hvigor/
 /local.properties
 /node_modules/
+/oh_modules/
 /.preview/
+/hvigor-extends/
 
 # OS files
 .DS_Store
 Thumbs.db
 
-# Env
+# Env / secrets
 .env
 .env.local

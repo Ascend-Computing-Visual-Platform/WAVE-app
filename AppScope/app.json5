@@ -4,10 +4,7 @@
     "vendor": "wave",
     "versionCode": 1000000,
     "versionName": "1.0.0",
-    "icon": "$media:app_icon",
-    "label": "$string:app_name",
-    "apiReleaseType": "Release",
-    "targetAPIVersion": 17,
-    "compatibleAPIVersion": 12
+    "icon": "$media:layered_image",
+    "label": "$string:app_name"
   }
 }
