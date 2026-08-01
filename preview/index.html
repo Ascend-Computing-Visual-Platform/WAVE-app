@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>WAVE Camera - Dev Preview</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <button class="btn-back" id="btn-settings-close">←</button>
+        <span class="modal-title">Settings</span>
+        <div style="width:40px"></div>
+      </div>
+      <div class="form-group">
+        <label>Server URL</label>
+        <input type="text" id="server-url" placeholder="http://your-server:8000">
+      </div>
+      <div class="form-group">
+        <label>Dataset ID</label>
+        <input type="text" id="dataset-id" placeholder="wave-camera-uploads">
+      </div>
+      <div class="form-group">
+        <label>Auth Token (JWT)</label>
+        <input type="password" id="auth-token" placeholder="your-jwt-token">
+      </div>
+      <button class="btn-primary btn-full" id="btn-save">Save</button>
+      <p class="version-text">WAVE Camera v1.0.0</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
