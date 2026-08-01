@@ -5,6 +5,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { execSync } = require('child_process');
 
 const PORT = process.env.PORT || 3333;
 const ROOT = __dirname;
@@ -48,13 +49,27 @@ const server = http.createServer((req, res) => {
   serveFile(res, filePath);
 });
 
+// Auto-kill existing process on the same port
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.log(`  Port ${PORT} in use — killing stale process...`);
+    try { execSync(`fuser -k ${PORT}/tcp`, { stdio: 'ignore' }); } catch {}
+    server.listen(PORT, () => {
+      console.log(`  Restarted on http://localhost:${PORT}\n`);
+      console.log(`  Press Ctrl+C to stop\n`);
+    });
+  } else {
+    throw err;
+  }
+});
+
 server.listen(PORT, () => {
   console.log(`\n  WAVE Camera Dev Preview`);
   console.log(`  http://localhost:${PORT}\n`);
   console.log(`  Press Ctrl+C to stop\n`);
 });
 
-// ── File watcher for hot reload notification ──────────
+// File watcher for hot reload notification
 let watcher = null;
 try {
   watcher = fs.watch(ROOT, { recursive: true }, (eventType, filename) => {
@@ -68,6 +83,13 @@ try {
 
 process.on('SIGINT', () => {
   if (watcher) watcher.close();
+  server.close();
   console.log('\n  Server stopped.');
+  process.exit(0);
+});
+
+process.on('SIGTERM', () => {
+  if (watcher) watcher.close();
+  server.close();
   process.exit(0);
 });
