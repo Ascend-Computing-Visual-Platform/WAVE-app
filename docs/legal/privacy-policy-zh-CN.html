@@ -1,10 +1,68 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WAVE 隐私政策</title><style>body{max-width:920px;margin:40px auto;padding:0 20px;font:16px/1.75 system-ui;color:#172033}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccd4e0;padding:8px;vertical-align:top}h1,h2{color:#111827}.notice{background:#fff7df;padding:12px}</style></head><body>
-<h1>WAVE 隐私政策（发布草案）</h1><p>版本：2026-08-03-v1；生效日期、个人信息处理者、联系方式与注册地址：<strong>[需要发布主体确认]</strong></p><p class="notice">本页需由发布主体和法务最终确认，并部署到正式公网 HTTPS 地址后才能用于 AppGallery Connect。</p>
-<h2>服务与处理目的</h2><p>WAVE 是 WAVE-cloud 的 HarmonyOS Phone 移动控制端和摄像头云推理端，按用户操作处理登录、工作区、项目、训练任务控制面、用户选择图片、模型与推理结果。摄像头压缩 JPEG 会上传 WAVE-cloud 推理，不是端侧离线推理。</p>
-<h2>个人信息处理清单</h2><table><tr><th>类别</th><th>内容与用途</th><th>保存</th></tr><tr><td>账号与凭据</td><td>用户名、显示名称、可选邮箱/头像、access token，用于登录和权限</td><td>Token 仅存 Asset Store；密码不落盘；服务端期限待主体确认</td></tr><tr><td>业务数据</td><td>工作区、项目、数据集、模型、任务、有限日志、指标与结果</td><td>客户端只保存有界脱敏摘要；服务端期限待确认</td></tr><tr><td>图片与摄像头</td><td>用户选择图片、当前预览及压缩 JPEG，用于数据集上传和云推理</td><td>原始摄像头帧不落盘；停止/离页停止上传；服务端期限待确认</td></tr><tr><td>网络与隐私选择</td><td>网络状态、错误摘要、政策版本与同意时间</td><td>最小化本地保存；撤回同意删除记录</td></tr></table>
-<h2>权限清单</h2><table><tr><th>权限</th><th>用途</th></tr><tr><td>INTERNET</td><td>访问 WAVE-cloud API</td></tr><tr><td>GET_NETWORK_INFO</td><td>离线状态与恢复提示</td></tr><tr><td>CAMERA</td><td>进入云推理、阅读用途并主动授权后用于预览和抽帧；拒绝不影响其他页面</td></tr></table><p>不申请位置、麦克风、通讯录、通知或广泛相册权限；图片使用系统 Picker。</p>
-<h2>存储、日志与安全</h2><p>Token 仅存 Asset Store/内存，Preferences 仅含隐私同意与脱敏摘要。退出、401 或撤回同意会清理相应会话和缓存。发布构建只允许 HTTPS、禁止服务器切换、隐藏 Mock 写入口和内部诊断，服务端错误展示前进行凭据脱敏。</p>
-<h2>第三方、跨境、保存期限</h2><p>客户端未集成广告、统计、推送、支付或社交 SDK。系统 Kit 用于网络、相机、图片、Picker 和安全存储。后端第三方云服务清单、共享字段、数据地区、跨境安排、日志/备份/业务数据期限：<strong>[需要发布主体确认]</strong>。</p>
-<h2>用户权利与删除</h2><p>用户可查看数据、退出、撤回同意，并在 App 内提交带请求编号和状态的账号与数据删除申请；申请不会立即危险地级联删除。身份核验、人工处理、法定保留、导出范围和处理时限：<strong>[需要发布主体确认]</strong>。</p>
-<h2>未成年人、更新与联系</h2><p>应用不专门面向未成年人；年龄门槛和监护机制待确认。政策更新会重新征得同意。投诉、客服、数据保护联系人和响应时限：<strong>[需要发布主体确认]</strong>。</p></body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>WAVE 隐私政策</title>
+  <style>
+    *{box-sizing:border-box}body{width:100%;max-width:960px;margin:36px auto;padding:0 20px;font:16px/1.75 system-ui,-apple-system,sans-serif;color:#172033;overflow-wrap:anywhere}
+    h1,h2{color:#111827}h1{font-size:2rem}h2{margin-top:2rem;font-size:1.3rem}
+    table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}th,td{border:1px solid #ccd4e0;padding:9px;vertical-align:top;min-width:120px}
+    .meta,.notice{background:#f7f4ff;border-radius:12px;padding:14px 18px}.notice{background:#fff7df}code{word-break:break-all}
+  </style>
+</head>
+<body>
+  <h1>WAVE 隐私政策</h1>
+  <div class="meta"><p>版本：2026-08-03-v3<br>生效日期：2026 年 8 月 3 日<br>个人信息处理者：<strong>mratgnothing</strong>（个人开发者）<br>协作维护团队：8 名成员组成的非公司制开发团队；团队不是独立法人，个人信息处理责任由个人开发者承担<br>联系电话：[电话已移除]<br>联系/注册地址：[地址已移除]</p></div>
+  <p class="notice">本政策适用于 <code>com.wavecloud.mobile</code>。生产服务商清单、公开客服邮箱和正式公网地址补齐前，本页不能作为 AppGallery Connect 最终上线文本。</p>
+
+  <h2>一、服务与处理原则</h2>
+  <p>WAVE 是 WAVE-cloud 的移动控制端和摄像头云推理端。我们按照目的明确、最小必要、公开透明和安全保护原则，为登录、项目与任务查看、训练任务控制、图片上传、模型选择、云推理、网络恢复以及账号与数据删除申请处理必要信息。摄像头推理会上传压缩 JPEG 到 WAVE-cloud，不是端侧离线推理。应用当前免费分享使用，不含广告、真实支付或可提现资产。</p>
+
+  <h2>二、个人信息处理清单</h2>
+  <table>
+    <tr><th>类别</th><th>内容</th><th>目的与触发</th><th>位置与期限</th></tr>
+    <tr><td>账号信息</td><td>用户名、显示名称、可选邮箱和头像地址</td><td>同意后登录、身份展示和权限判断</td><td>服务端在账号存续期间；客户端脱敏摘要在退出、撤回或下次同步覆盖时清除</td></tr>
+    <tr><td>登录凭据</td><td>access token</td><td>保持会话</td><td>仅 Asset Store 和进程内存；退出、401 或撤回时清除</td></tr>
+    <tr><td>业务数据</td><td>工作区、项目、数据集、模型、任务、指标、有限日志与结果</td><td>主动查看和控制面操作</td><td>服务端在账号或资源存续期间；客户端只存有界脱敏摘要</td></tr>
+    <tr><td>用户图片</td><td>Picker 图片和压缩 JPEG</td><td>确认后上传目标数据集</td><td>客户端临时处理；服务端保存至用户删除资源或完成账号删除</td></tr>
+    <tr><td>摄像头画面</td><td>预览和压缩 JPEG 抽帧</td><td>阅读说明、授权并开始云推理</td><td>原始帧不落盘；停止、离页或后台时停止上传；推理接口不持久化原始 JPEG</td></tr>
+    <tr><td>模型与结果</td><td>ONNX 元数据、预测框、类别、置信度和耗时</td><td>执行并展示云推理</td><td>客户端仅当前页面；服务端按模型、任务或安全日志规则处理</td></tr>
+    <tr><td>网络信息</td><td>网络状态、请求时间、HTTP 状态和脱敏错误</td><td>连接、超时、离线恢复和故障处理</td><td>客户端不形成长期敏感日志；生产安全日志原则上不超过 180 日</td></tr>
+    <tr><td>隐私选择与删除申请</td><td>政策版本、同意时间、请求编号、状态和必要核验信息</td><td>管理同意、受理删除</td><td>撤回时删除本地同意；删除申请仅按争议和法定期限最小保存</td></tr>
+  </table>
+  <p>密码只用于当前登录请求，不落盘、不写日志。客户端不保存云 Provider 密钥、OBS AK/SK、签名私钥或正式签名密码。</p>
+
+  <h2>三、权限清单</h2>
+  <table>
+    <tr><th>权限</th><th>用途</th><th>申请与影响</th></tr>
+    <tr><td>INTERNET</td><td>访问 WAVE-cloud API</td><td>普通权限；无网络时联网业务不可用</td></tr>
+    <tr><td>GET_NETWORK_INFO</td><td>离线状态和恢复提示</td><td>普通权限；缺少时状态提示可能不准确</td></tr>
+    <tr><td>CAMERA</td><td>后置相机预览和云推理抽帧</td><td>进入功能、阅读用途并主动操作后动态申请；拒绝只影响摄像头云推理</td></tr>
+  </table>
+  <p>应用不申请位置、麦克风、通讯录、通知或广泛相册权限，图片使用系统 Photo Picker。</p>
+
+  <h2>四、同意与撤回</h2>
+  <p>首次启动或政策更新后，用户明确同意前，应用不恢复登录、不同步业务数据、不申请摄像头权限、不上传图片。暂不同意时仍可阅读本政策和用户协议并退出。用户可在“我的 &gt; 网络与隐私”撤回同意；撤回后停止轮询和上传、取消请求并清除 token、内存会话、本地摘要和同意记录。服务器已有数据需另行提交删除申请。</p>
+
+  <h2>五、本地存储、日志与安全</h2>
+  <p>Token 仅存 Asset Store 和进程内存。Preferences 仅含同意记录与脱敏有界摘要，不含密码、Token、原始帧、完整任务日志或训练超参数。客户端日志不得记录密码、Token、图片字节、模型文件、完整响应或签名材料。发布版只允许 HTTPS，并采用最小权限、owner-scoped API、超时取消、401 清会话、错误脱敏和按需相机授权。</p>
+
+  <h2>六、服务商、共享与跨境</h2>
+  <p>客户端未集成广告、统计、推送、支付或社交 SDK。HarmonyOS Asset Store、Network、Camera、Image 和 Picker Kit 仅用于对应系统能力。WAVE-cloud 的生产对象存储、云计算和身份服务商名称、共享类型、处理地区及隐私政策链接必须按最终部署补入公开清单，当前尚未确定。本版本不得启用未经披露的境外处理或跨境传输；今后如确需跨境，我们将在处理前依法履行义务并更新政策。</p>
+  <p>除用户授权、履行合同所必需或法律允许的情形外，我们不出售个人信息。委托处理时将约定目的、期限、方式、种类和安全措施并监督受托方。</p>
+
+  <h2>七、保存、删除与备份</h2>
+  <p>账号与业务数据按上表保存。删除申请完成后，在线系统中的可删除数据应在承诺期限内删除或匿名化；容灾备份中的数据在最长 90 日轮换期内覆盖，期间隔离并限制访问。法律要求保留的记录按法定期限保存，届满后删除或匿名化。</p>
+
+  <h2>八、用户权利</h2>
+  <p>用户可依法请求查阅、复制、更正、补充、删除，撤回同意、注销账号、限制或拒绝特定处理，并要求解释规则。App 内提供退出、撤回和删除申请。其他请求可拨打 [电话已移除]；我们先做最小身份核验，不索要密码或 Token。通常 5 个工作日内确认受理，核验完成后 15 个工作日内完成或说明进度。</p>
+
+  <h2>九、未成年人</h2>
+  <p>应用面向获授权的 AI 开发、科研和教学团队，不专门面向未成年人。未满 14 周岁者不得自行注册或使用。发现未经监护人同意处理相关信息时，我们将停止处理并依法删除。</p>
+
+  <h2>十、更新与联系</h2>
+  <p>处理目的、信息类型、期限、共享、跨境或用户权利发生重大变化时，将在应用内清晰提示并在需要时重新取得同意。旧版本同意不会自动适用新版本。</p>
+  <p>个人信息处理、权利请求、投诉或安全问题，请联系：<strong>mratgnothing</strong>；电话 [电话已移除]；地址 [地址已移除]。请勿提供密码、Token、证书、私钥或云密钥。通常 5 个工作日内确认受理，15 个工作日内答复结果或进度。</p>
+</body>
+</html>

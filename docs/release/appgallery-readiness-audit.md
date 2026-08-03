@@ -4,7 +4,7 @@
 
 ## 结论
 
-代码侧已建立发布构建、隐私、签名隔离、静态门禁和删除申请整改。当前不能提交 AppGallery 审核：生产 API 尚无经验证的公网 HTTPS 地址，用户未配置合法 Release 证书/Profile，未生成并安装 signed APP，未完成 HarmonyOS Phone 验收与真实截图，法律文本、发布主体、备案、版权和 AGC 字段尚未确认。
+代码侧已建立发布构建、隐私、签名隔离、静态门禁和删除申请整改，个人发布主体mratgnothing已写入法律文本与 App 内文案。HarmonyOS 6.1 模拟器已安装运行 unsigned debug 包并验证新版隐私门禁。当前仍不能提交 AppGallery 审核：生产 API 尚无经验证的公网 HTTPS 地址，用户未配置合法 Release 证书/Profile，未生成并安装 signed APP，未完成真实 HarmonyOS Phone 验收与市场截图，且当前暂无软件著作权/版权资质和 APP 备案。
 
 ## 工程配置
 
