@@ -26,3 +26,23 @@ export interface UserEnvelope {
   error?: string;
   detail?: string;
 }
+
+export interface AccountDeletionRequest {
+  id: string;
+  request_number: string;
+  status: string;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface AccountDeletionRequestEnvelope {
+  ok: boolean;
+  data?: AccountDeletionRequest | null;
+  error?: string;
+  detail?: string;
+}
+
+export interface AccountDeletionRequestBody {
+  confirmation: string;
+  reason?: string;
+}

@@ -2,6 +2,12 @@
   "apiType": "stageMode",
   "buildOption": {
     "arkOptions": {
+      "buildProfileFields": {
+        "API_BASE_URL": "http://127.0.0.1:5000/api/v1",
+        "ALLOW_CUSTOM_API_ADDRESS": true,
+        "ENABLE_MOCK_GRANT_UI": true,
+        "ENABLE_INTERNAL_DIAGNOSTICS": true
+      },
       "runtimeOnly": {
         "packages": []
       }
@@ -17,8 +23,17 @@
   },
   "buildOptionSet": [
     {
+      "name": "debug"
+    },
+    {
       "name": "release",
       "arkOptions": {
+        "buildProfileFields": {
+          "API_BASE_URL": "@param:waveReleaseApiBaseUrl",
+          "ALLOW_CUSTOM_API_ADDRESS": false,
+          "ENABLE_MOCK_GRANT_UI": false,
+          "ENABLE_INTERNAL_DIAGNOSTICS": false
+        },
         "obfuscation": {
           "ruleOptions": {
             "enable": true,

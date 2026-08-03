@@ -3,8 +3,19 @@ import { util } from '@kit.ArkTS';
 import { connection } from '@kit.NetworkKit';
 import { InferencePanel } from '../components/InferencePanel';
 import { DatasetCollectorPanel } from '../components/DatasetCollectorPanel';
-import { DEFAULT_DEV_API_ADDRESS } from '../config/MobileConfig';
-import { WaveUser } from '../models/AuthModels';
+import {
+  CUSTOM_API_ADDRESS_ENABLED,
+  DEFAULT_API_ADDRESS,
+  INTERNAL_DIAGNOSTICS_ENABLED,
+  MOCK_GRANT_UI_ENABLED
+} from '../config/MobileConfig';
+import {
+  PRIVACY_POLICY_CONTENT,
+  PRIVACY_POLICY_TITLE,
+  USER_AGREEMENT_CONTENT,
+  USER_AGREEMENT_TITLE
+} from '../legal/LegalContent';
+import { AccountDeletionRequest, WaveUser } from '../models/AuthModels';
 import { CachedSummary } from '../models/CacheModels';
 import {
   ActivitySummary,
@@ -53,6 +64,11 @@ import { ConsoleService } from '../services/ConsoleService';
 import { JobCreationService } from '../services/JobCreationService';
 import { AppSession } from '../state/AppSession';
 import { SummaryCache } from '../state/SummaryCache';
+import {
+  PrivacyConsentPolicy,
+  PrivacyConsentRecord,
+  PrivacyConsentStore
+} from '../state/PrivacyConsentStore';
 
 const JOB_POLL_INTERVAL_MS: number = 5000;
 
@@ -60,17 +76,18 @@ const JOB_POLL_INTERVAL_MS: number = 5000;
 @Component
 struct Index {
   @Provide('pathStack') private pathStack: NavPathStack = new NavPathStack();
-  private readonly client: ApiClient = new ApiClient(DEFAULT_DEV_API_ADDRESS);
+  private readonly client: ApiClient = new ApiClient(DEFAULT_API_ADDRESS);
   private readonly auth: AuthService = new AuthService(this.client);
   private readonly consoleService: ConsoleService = new ConsoleService(this.client);
   private readonly jobCreationService: JobCreationService = new JobCreationService(this.client);
   private readonly vault: TokenVault = new TokenVault();
   private readonly session: AppSession = AppSession.shared();
   private readonly summaryCache: SummaryCache = new SummaryCache();
+  private readonly privacyConsentStore: PrivacyConsentStore = new PrivacyConsentStore();
   private pollTimer: number = -1;
   private pollInFlight: boolean = false;
 
-  @State private apiAddress: string = DEFAULT_DEV_API_ADDRESS;
+  @State private apiAddress: string = DEFAULT_API_ADDRESS;
   @State private username: string = '';
   @State private password: string = '';
   @State private busy: boolean = true;
@@ -134,6 +151,11 @@ struct Index {
   @State private createIdempotencyKey: string = '';
   @State private createWarnings: Array<string> = [];
   @State private createPreview: PipelinePreviewSummary | null = null;
+  @State private privacyGateLoaded: boolean = false;
+  @State private privacyConsented: boolean = false;
+  @State private legalDocumentTitle: string = '';
+  @State private legalDocumentContent: string = '';
+  @State private deletionRequest: AccountDeletionRequest | null = null;
 
   aboutToAppear(): void {
     this.client.setUnauthorizedHandler(() => {
@@ -141,11 +163,11 @@ struct Index {
     });
     this.mockGrantKey = this.newGrantKey();
     this.createIdempotencyKey = this.newTrainingKey();
-    this.restoreSession();
+    this.initializePrivacyGate();
   }
 
   onPageShow(): void {
-    if (this.authenticated) {
+    if (this.privacyConsented && this.authenticated) {
       this.startPolling();
     }
   }
@@ -156,25 +178,34 @@ struct Index {
   }
 
   build(): void {
-    Navigation(this.pathStack) {
-      Column() {
-        if (this.busy) {
-          this.LoadingPanel()
-        } else if (this.authenticated) {
-          this.HomePanel()
-        } else {
-          this.LoginScreen()
+    Stack() {
+      Navigation(this.pathStack) {
+        Column() {
+          if (!this.privacyGateLoaded || this.busy) {
+            this.LoadingPanel()
+          } else if (!this.privacyConsented) {
+            this.PrivacyConsentPanel()
+          } else if (this.authenticated) {
+            this.HomePanel()
+          } else {
+            this.LoginScreen()
+          }
         }
+        .width('100%')
+        .height('100%')
+        .backgroundColor($r('app.color.page_background'))
       }
-      .width('100%')
-      .height('100%')
-      .backgroundColor($r('app.color.page_background'))
+      .title('WAVE')
+      .hideTitleBar(true)
+      .mode(NavigationMode.Stack)
+      .navDestination(this.pathMap)
+      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+      if (this.legalDocumentContent.length > 0) {
+        this.LegalDocumentOverlay()
+      }
     }
-    .title('WAVE')
-    .hideTitleBar(true)
-    .mode(NavigationMode.Stack)
-    .navDestination(this.pathMap)
-    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+    .width('100%')
+    .height('100%')
   }
 
   @Builder
@@ -209,13 +240,106 @@ struct Index {
         .width(48)
         .height(48)
         .color('#0284C7')
-      Text('正在从 Asset Store 恢复并验证会话…')
+      Text(this.privacyGateLoaded ? '正在恢复安全会话…' : '正在读取本地隐私选择…')
         .fontSize(13)
         .fontColor($r('app.color.text_muted'))
     }
     .width('100%')
     .height('100%')
     .justifyContent(FlexAlign.Center)
+  }
+
+  @Builder
+  private PrivacyConsentPanel(): void {
+    Scroll() {
+      Column({ space: 18 }) {
+        Text('欢迎使用 WAVE')
+          .fontSize(30)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r('app.color.text_primary'))
+        Text('请在使用账号、项目同步和摄像头云推理前阅读以下说明。')
+          .fontSize(14)
+          .fontColor($r('app.color.text_secondary'))
+          .textAlign(TextAlign.Center)
+        Column({ space: 12 }) {
+          Text('WAVE 会在你同意后访问所配置的 WAVE-cloud 服务。摄像头权限只在你进入云推理页面、阅读上传用途并主动操作时申请。压缩图片会上传服务器推理，不进行端侧离线推理。')
+            .fontSize(13)
+            .fontColor($r('app.color.text_secondary'))
+          Row({ space: 10 }) {
+            Button('查看隐私政策')
+              .layoutWeight(1)
+              .onClick(() => {
+                this.openLegalDocument(PRIVACY_POLICY_TITLE, PRIVACY_POLICY_CONTENT);
+              })
+            Button('查看用户协议')
+              .layoutWeight(1)
+              .onClick(() => {
+                this.openLegalDocument(USER_AGREEMENT_TITLE, USER_AGREEMENT_CONTENT);
+              })
+          }
+          Button('同意并继续')
+            .width('100%')
+            .height(46)
+            .backgroundColor('#0284C7')
+            .onClick(() => {
+              this.acceptPrivacyConsent();
+            })
+          Text('暂不同意')
+            .width('100%')
+            .fontSize(14)
+            .fontColor($r('app.color.text_muted'))
+            .textAlign(TextAlign.Center)
+          Text('暂不同意时不会恢复登录、同步业务数据、申请摄像头权限或上传图片。你仍可在本页查看本地政策与协议，并可直接退出应用。')
+            .fontSize(11)
+            .fontColor($r('app.color.text_muted'))
+            .textAlign(TextAlign.Center)
+        }
+        .width('100%')
+        .padding(18)
+        .backgroundColor($r('app.color.surface_background'))
+        .borderRadius(18)
+      }
+      .width('100%')
+      .height('100%')
+      .justifyContent(FlexAlign.Center)
+      .padding(28)
+    }
+    .width('100%')
+    .height('100%')
+  }
+
+  @Builder
+  private LegalDocumentOverlay(): void {
+    Column() {
+      Row() {
+        Text(this.legalDocumentTitle)
+          .fontSize(20)
+          .fontWeight(FontWeight.Bold)
+          .fontColor($r('app.color.text_primary'))
+        Blank()
+        Button('关闭')
+          .fontSize(12)
+          .onClick(() => {
+            this.legalDocumentTitle = '';
+            this.legalDocumentContent = '';
+          })
+      }
+      .width('100%')
+      .padding(16)
+      Scroll() {
+        Text(this.legalDocumentContent)
+          .width('100%')
+          .fontSize(13)
+          .fontColor($r('app.color.text_secondary'))
+          .lineHeight(22)
+          .padding({ left: 18, right: 18, bottom: 28 })
+      }
+      .layoutWeight(1)
+      .width('100%')
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor($r('app.color.page_background'))
   }
 
   @Builder
@@ -226,20 +350,28 @@ struct Index {
           .fontSize(42)
           .fontWeight(FontWeight.Bold)
           .fontColor($r('app.color.text_primary'))
-        Text('HarmonyOS 原生 Phone MVP')
+        Text('HarmonyOS 原生 Phone 移动控制端')
           .fontSize(18)
           .fontColor($r('app.color.text_secondary'))
-        Text('真实 WAVE API · 安全会话 · 训练控制 · 摄像头云推理')
+        Text('WAVE API · 安全会话 · 训练控制面 · 摄像头云推理')
           .fontSize(14)
           .fontColor($r('app.color.text_muted'))
           .textAlign(TextAlign.Center)
         Column({ space: 12 }) {
-          TextInput({ text: this.apiAddress, placeholder: '手机可达的后端地址，需包含 /api/v1' })
-            .type(InputType.Normal)
-            .onChange((value: string) => {
-              this.apiAddress = value;
-              this.client.setApiBase(value);
-            })
+          if (CUSTOM_API_ADDRESS_ENABLED) {
+            Text('开发模式：可切换调试服务地址；正式构建会移除此入口并固定 HTTPS 地址。')
+              .fontSize(11)
+              .fontColor('#B45309')
+            TextInput({ text: this.apiAddress, placeholder: '手机可达的调试后端地址，需包含 /api/v1' })
+              .type(InputType.Normal)
+              .onChange((value: string) => {
+                this.apiAddress = value;
+              })
+          } else {
+            Text('服务连接由正式构建固定，仅允许 HTTPS。')
+              .fontSize(11)
+              .fontColor($r('app.color.text_muted'))
+          }
           TextInput({ text: this.username, placeholder: 'WAVE 用户名' })
             .type(InputType.Normal)
             .onChange((value: string) => {
@@ -1549,61 +1681,65 @@ struct Index {
         } else {
           this.EmptyCard('余额尚未加载')
         }
-        Text('执行 Provider readiness')
-          .width('100%')
-          .fontSize(17)
-          .fontWeight(FontWeight.Medium)
-          .fontColor($r('app.color.text_primary'))
-        if (this.providerStatus) {
-          Text(`服务端模式 ${this.providerStatus.mode} · live_execution_enabled=${this.providerStatus.live_execution_enabled}`)
-            .width('100%')
-            .fontSize(10)
-            .fontColor('#92400E')
-          this.ProviderReadinessCard(this.providerStatus.providers.autodl)
-          this.ProviderReadinessCard(this.providerStatus.providers.huawei_cloud)
-          this.ProviderReadinessCard(this.providerStatus.providers.aliyun_cloud)
-        } else {
-          this.EmptyCard('Provider readiness 尚未加载')
-        }
-        if (this.trainingAgentStatus) {
-          Text(`本机 Training Agent：${this.trainingAgentStatus.configured ? '已配置' : '未配置'} · ${this.trainingAgentStatus.online ? '在线' : '离线'} · ${this.trainingAgentStatus.runner_id ?? '无 runner'}`)
-            .width('100%')
-            .fontSize(10)
-            .fontColor(this.trainingAgentStatus.online ? '#15803D' : '#B45309')
-        }
-        Column({ space: 10 }) {
-          Text('开发模拟充值')
+        if (INTERNAL_DIAGNOSTICS_ENABLED) {
+          Text('开发诊断：执行 Provider readiness')
             .width('100%')
             .fontSize(17)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
-          TextInput({ text: this.mockGrantCentsText, placeholder: '金额（整数分），例如 2500' })
-            .type(InputType.Number)
-            .onChange((value: string) => {
-              this.mockGrantCentsText = value;
-            })
-          Button('写入模拟账本')
-            .width('100%')
-            .enabled(this.online && !this.usingCache && this.mockGrantCentsText.length > 0)
-            .backgroundColor('#B45309')
-            .onClick(() => {
-              this.confirmMockGrant();
-            })
-          Text('必须由后端 COMPUTE_MOCK_GRANT_ENABLED 显式开启；金额按整数分处理，请求使用稳定幂等键。此操作不代表真实支付或 Provider 充值。')
-            .fontSize(11)
-            .fontColor('#92400E')
-          if (this.lastMockLedgerId.length > 0) {
-            Text(`服务端 Mock 账变编号：${this.lastMockLedgerId}`)
+          if (this.providerStatus) {
+            Text(`服务端模式 ${this.providerStatus.mode} · live_execution_enabled=${this.providerStatus.live_execution_enabled}`)
               .width('100%')
               .fontSize(10)
-              .fontColor('#B45309')
-              .maxLines(3)
+              .fontColor('#92400E')
+            this.ProviderReadinessCard(this.providerStatus.providers.autodl)
+            this.ProviderReadinessCard(this.providerStatus.providers.huawei_cloud)
+            this.ProviderReadinessCard(this.providerStatus.providers.aliyun_cloud)
+          } else {
+            this.EmptyCard('Provider readiness 尚未加载')
+          }
+          if (this.trainingAgentStatus) {
+            Text(`本机 Training Agent：${this.trainingAgentStatus.configured ? '已配置' : '未配置'} · ${this.trainingAgentStatus.online ? '在线' : '离线'} · ${this.trainingAgentStatus.runner_id ?? '无 runner'}`)
+              .width('100%')
+              .fontSize(10)
+              .fontColor(this.trainingAgentStatus.online ? '#15803D' : '#B45309')
           }
         }
-        .width('100%')
-        .padding(14)
-        .backgroundColor($r('app.color.soft_yellow'))
-        .borderRadius(14)
+        if (MOCK_GRANT_UI_ENABLED) {
+          Column({ space: 10 }) {
+            Text('开发模式：模拟账变')
+              .width('100%')
+              .fontSize(17)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.text_primary'))
+            TextInput({ text: this.mockGrantCentsText, placeholder: '金额（整数分），例如 2500' })
+              .type(InputType.Number)
+              .onChange((value: string) => {
+                this.mockGrantCentsText = value;
+              })
+            Button('写入模拟账本')
+              .width('100%')
+              .enabled(this.online && !this.usingCache && this.mockGrantCentsText.length > 0)
+              .backgroundColor('#B45309')
+              .onClick(() => {
+                this.confirmMockGrant();
+              })
+            Text('必须由后端 COMPUTE_MOCK_GRANT_ENABLED 显式开启；此操作不代表真实支付或 Provider 充值。')
+              .fontSize(11)
+              .fontColor('#92400E')
+            if (this.lastMockLedgerId.length > 0) {
+              Text(`服务端 Mock 账变编号：${this.lastMockLedgerId}`)
+                .width('100%')
+                .fontSize(10)
+                .fontColor('#B45309')
+                .maxLines(3)
+            }
+          }
+          .width('100%')
+          .padding(14)
+          .backgroundColor($r('app.color.soft_yellow'))
+          .borderRadius(14)
+        }
         Text('算力 SKU 与一小时试算')
           .width('100%')
           .fontSize(17)
@@ -1702,17 +1838,54 @@ struct Index {
             .fontSize(17)
             .fontWeight(FontWeight.Medium)
             .fontColor($r('app.color.text_primary'))
-          Button('运行网络/会话诊断')
+          if (INTERNAL_DIAGNOSTICS_ENABLED) {
+            Button('开发诊断：运行网络/会话诊断')
+              .width('100%')
+              .height(36)
+              .backgroundColor('#0284C7')
+              .onClick(() => {
+                this.runNetworkDiagnostic();
+              })
+          }
+          Row({ space: 8 }) {
+            Button('隐私政策')
+              .layoutWeight(1)
+              .onClick(() => {
+                this.openLegalDocument(PRIVACY_POLICY_TITLE, PRIVACY_POLICY_CONTENT);
+              })
+            Button('用户协议')
+              .layoutWeight(1)
+              .onClick(() => {
+                this.openLegalDocument(USER_AGREEMENT_TITLE, USER_AGREEMENT_CONTENT);
+              })
+          }
+          Button('撤回隐私同意并停止本地数据处理')
             .width('100%')
-            .height(36)
-            .backgroundColor('#0284C7')
+            .backgroundColor('#B45309')
             .onClick(() => {
-              this.runNetworkDiagnostic();
+              this.confirmWithdrawPrivacyConsent();
             })
+          Button('账号与数据删除申请')
+            .width('100%')
+            .backgroundColor('#B91C1C')
+            .onClick(() => {
+              this.confirmAccountDeletionRequest();
+            })
+          Button('查询删除申请状态')
+            .width('100%')
+            .onClick(() => {
+              this.queryLatestDeletionRequest();
+            })
+          if (this.deletionRequest) {
+            Text(`删除申请 ${this.deletionRequest.request_number} · ${this.deletionRequest.status} · ${this.deletionRequest.created_at ?? '时间未知'}`)
+              .width('100%')
+              .fontSize(10)
+              .fontColor('#B45309')
+          }
           Text('摄像头 JPEG 只上传到上方配置的 WAVE-cloud 推理接口，用于当前请求；客户端不默认保存原图。Token 位于 Asset Store，密码不落盘。')
             .fontSize(10)
             .fontColor($r('app.color.text_muted'))
-          Text('WAVE HarmonyOS Phone MVP · com.wavecloud.mobile · 1.0.0 · API 24 · unsigned debug build')
+          Text(`WAVE HarmonyOS Phone · com.wavecloud.mobile · 1.0.0 · API 24 · ${INTERNAL_DIAGNOSTICS_ENABLED ? 'debug' : 'release candidate'}`)
             .fontSize(9)
             .fontColor($r('app.color.text_faint'))
           Button('退出登录并清除本地会话/摘要缓存')
@@ -1757,11 +1930,137 @@ struct Index {
       .backgroundColor(isError ? $r('app.color.soft_red') : $r('app.color.soft_blue'))
   }
 
+  private openLegalDocument(title: string, content: string): void {
+    this.legalDocumentTitle = title;
+    this.legalDocumentContent = content;
+  }
+
+  private async initializePrivacyGate(): Promise<void> {
+    this.busy = true;
+    const context: Context | null = this.hostContext();
+    if (!context) {
+      this.privacyGateLoaded = true;
+      this.privacyConsented = false;
+      this.busy = false;
+      this.errorMessage = '无法读取本地隐私选择；应用不会联网或恢复会话。';
+      return;
+    }
+    const record: PrivacyConsentRecord | null = await this.privacyConsentStore.load(context);
+    this.privacyConsented = PrivacyConsentPolicy.isCurrent(record);
+    this.privacyGateLoaded = true;
+    if (this.privacyConsented) {
+      await this.restoreSession();
+      return;
+    }
+    this.busy = false;
+  }
+
+  private async acceptPrivacyConsent(): Promise<void> {
+    const context: Context | null = this.hostContext();
+    if (!context) {
+      this.errorMessage = '无法保存隐私选择，请退出后重试。';
+      return;
+    }
+    this.busy = true;
+    try {
+      await this.privacyConsentStore.consent(context);
+      this.privacyConsented = true;
+      await this.restoreSession();
+    } catch (error) {
+      this.privacyConsented = false;
+      this.errorMessage = '隐私选择保存失败；应用不会联网或恢复会话。';
+      this.busy = false;
+    }
+  }
+
+  private confirmWithdrawPrivacyConsent(): void {
+    this.getUIContext().showAlertDialog({
+      title: '撤回隐私同意',
+      message: '撤回后将停止轮询和网络请求，清除 Asset Store 令牌、内存会话与本地业务摘要，并回到最低限度页面。服务器端已有数据不会在此步骤中自动删除。',
+      primaryButton: {
+        value: '撤回并清理',
+        action: () => {
+          this.withdrawPrivacyConsent();
+        },
+        backgroundColor: '#B91C1C',
+        fontColor: '#FFFFFF'
+      },
+      secondaryButton: {
+        value: '取消',
+        action: () => {
+        }
+      },
+      autoCancel: true
+    });
+  }
+
+  private async withdrawPrivacyConsent(): Promise<void> {
+    this.stopPolling();
+    this.client.cancelAll();
+    await this.logout();
+    const context: Context | null = this.hostContext();
+    if (context) {
+      await this.privacyConsentStore.withdraw(context);
+    }
+    this.privacyConsented = false;
+    this.legalDocumentTitle = '';
+    this.legalDocumentContent = '';
+  }
+
+  private confirmAccountDeletionRequest(): void {
+    this.getUIContext().showAlertDialog({
+      title: '提交账号与数据删除申请',
+      message: '提交后只会创建可查询的人工审核请求，不会立即级联删除项目、任务或上传数据。处理人员仍需核验身份、保留义务和业务归属。',
+      primaryButton: {
+        value: '确认提交申请',
+        action: () => {
+          this.submitAccountDeletionRequest();
+        },
+        backgroundColor: '#B91C1C',
+        fontColor: '#FFFFFF'
+      },
+      secondaryButton: {
+        value: '取消',
+        action: () => {
+        }
+      },
+      autoCancel: true
+    });
+  }
+
+  private async submitAccountDeletionRequest(): Promise<void> {
+    if (!this.session.isAuthenticated() || !this.online || this.usingCache) {
+      this.errorMessage = '需要联网并登录后才能提交账号与数据删除申请。';
+      return;
+    }
+    try {
+      this.deletionRequest = await this.auth.createDeletionRequest(this.session.token());
+      this.infoMessage = `删除申请 ${this.deletionRequest.request_number} 已提交；当前状态 ${this.deletionRequest.status}。`;
+    } catch (error) {
+      this.errorMessage = this.errorText(error, '账号与数据删除申请提交失败');
+    }
+  }
+
+  private async queryLatestDeletionRequest(): Promise<void> {
+    if (!this.session.isAuthenticated() || !this.online || this.usingCache) {
+      this.errorMessage = '需要联网并登录后才能查询删除申请。';
+      return;
+    }
+    try {
+      this.deletionRequest = await this.auth.latestDeletionRequest(this.session.token());
+      this.infoMessage = this.deletionRequest ?
+        `删除申请 ${this.deletionRequest.request_number} 当前状态 ${this.deletionRequest.status}。` :
+        '当前账号尚未提交删除申请。';
+    } catch (error) {
+      this.errorMessage = this.errorText(error, '账号与数据删除申请查询失败');
+    }
+  }
+
   private async restoreSession(): Promise<void> {
     this.busy = true;
     const context: Context | null = this.hostContext();
     const cached: CachedSummary | null = context ? await this.summaryCache.load(context) : null;
-    if (cached && cached.api_address.length > 0) {
+    if (CUSTOM_API_ADDRESS_ENABLED && cached && cached.api_address.length > 0) {
       this.apiAddress = cached.api_address;
       this.client.setApiBase(cached.api_address);
     }
@@ -1864,6 +2163,7 @@ struct Index {
     this.createSubmitting = false;
     this.usingCache = false;
     this.cacheUpdatedAt = '';
+    this.deletionRequest = null;
   }
 
   private async invalidateExpiredSession(): Promise<void> {
@@ -1907,12 +2207,14 @@ struct Index {
         this.projects = [];
       }
       this.jobs = await this.consoleService.jobs(token);
-      this.trainingAgentStatus = await this.consoleService.trainingAgentStatus(token);
+      this.trainingAgentStatus = INTERNAL_DIAGNOSTICS_ENABLED ?
+        await this.consoleService.trainingAgentStatus(token) : null;
       this.activities = await this.consoleService.activities(token);
       this.allDatasets = await this.consoleService.datasets(token);
       this.account = await this.consoleService.account(token);
       this.skus = await this.consoleService.skus(token);
-      this.providerStatus = await this.consoleService.providerStatus(token);
+      this.providerStatus = INTERNAL_DIAGNOSTICS_ENABLED ?
+        await this.consoleService.providerStatus(token) : null;
       this.ledger = await this.consoleService.ledger(token);
       this.taskTemplates = await this.jobCreationService.templates(token);
       this.usingCache = false;
