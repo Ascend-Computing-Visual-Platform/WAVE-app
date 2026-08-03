@@ -7,7 +7,7 @@
     "daemon": true,
     "incremental": true,
     "parallel": true,
-    "typeCheck": false
+    "typeCheck": true
   },
   "logging": {
     "level": "info"

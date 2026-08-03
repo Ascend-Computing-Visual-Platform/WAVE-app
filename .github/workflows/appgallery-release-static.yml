@@ -1,0 +1,38 @@
+name: AppGallery release static checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - release/appgallery-readiness
+
+permissions:
+  contents: read
+
+jobs:
+  repository-static:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate release configuration, secrets, signing files and docs
+        shell: pwsh
+        run: ./scripts/release/check-repository-static.ps1
+
+  harmony-build:
+    if: ${{ vars.DEVECO_CI_ENABLED == 'true' }}
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install OHPM dependencies
+        shell: pwsh
+        run: "& \"$env:DEVECO_STUDIO_HOME/tools/ohpm/bin/ohpm.bat\" install --all"
+      - name: Test and build unsigned debug HAP
+        shell: pwsh
+        run: |
+          ./scripts/release/run-code-linter.ps1
+          ./hvigorw.bat test --mode module -p module=entry@default -p product=default --no-daemon
+          ./hvigorw.bat assembleHap --mode module -p product=default -p module=entry@default -p buildMode=debug --no-daemon
