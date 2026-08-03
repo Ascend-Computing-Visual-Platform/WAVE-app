@@ -1,5 +1,12 @@
 import { JSON } from '@kit.ArkTS';
-import { LoginEnvelope, UserEnvelope, WaveUser } from '../models/AuthModels';
+import {
+  AccountDeletionRequest,
+  AccountDeletionRequestBody,
+  AccountDeletionRequestEnvelope,
+  LoginEnvelope,
+  UserEnvelope,
+  WaveUser
+} from '../models/AuthModels';
 import { ApiClient, RawApiResponse } from './ApiClient';
 
 export interface AuthResult {
@@ -38,5 +45,31 @@ export class AuthService {
       throw new Error('会话恢复接口未返回用户数据');
     }
     return envelope.data;
+  }
+
+  async createDeletionRequest(token: string): Promise<AccountDeletionRequest> {
+    const body: AccountDeletionRequestBody = {
+      confirmation: 'REQUEST ACCOUNT DELETION'
+    };
+    const response: RawApiResponse = await this.client.postJson(
+      '/auth/me/deletion-requests', JSON.stringify(body), token);
+    const envelope: AccountDeletionRequestEnvelope =
+      JSON.parse(response.body) as AccountDeletionRequestEnvelope;
+    this.client.assertEnvelopeSuccess(
+      response, envelope.ok, envelope.error, envelope.detail, '提交账号与数据删除申请');
+    if (!envelope.data) {
+      throw new Error('删除申请接口未返回请求编号');
+    }
+    return envelope.data;
+  }
+
+  async latestDeletionRequest(token: string): Promise<AccountDeletionRequest | null> {
+    const response: RawApiResponse = await this.client.get(
+      '/auth/me/deletion-requests/latest', token);
+    const envelope: AccountDeletionRequestEnvelope =
+      JSON.parse(response.body) as AccountDeletionRequestEnvelope;
+    this.client.assertEnvelopeSuccess(
+      response, envelope.ok, envelope.error, envelope.detail, '查询账号与数据删除申请');
+    return envelope.data ?? null;
   }
 }

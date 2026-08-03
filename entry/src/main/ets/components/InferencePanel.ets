@@ -12,7 +12,7 @@ import {
 import { ApiClient } from '../services/ApiClient';
 import { InferenceService } from '../services/InferenceService';
 import { ProjectSummary } from '../models/ConsoleModels';
-import { DEFAULT_DEV_API_ADDRESS } from '../config/MobileConfig';
+import { DEFAULT_API_ADDRESS } from '../config/MobileConfig';
 
 const DEFAULT_FRAME_INTERVAL_MS: number = 500;
 const MAX_ADAPTIVE_INTERVAL_MS: number = 2000;
@@ -49,7 +49,7 @@ export struct InferencePanel {
   private cameraController: CameraFrameController | null = null;
   private frameTimer: number = -1;
   private surfaceId: string = '';
-  private client: ApiClient = new ApiClient(DEFAULT_DEV_API_ADDRESS);
+  private client: ApiClient = new ApiClient(DEFAULT_API_ADDRESS);
   private service: InferenceService = new InferenceService(this.client);
   private compressor: FrameCompressor = new FrameCompressor();
   private active: boolean = true;
