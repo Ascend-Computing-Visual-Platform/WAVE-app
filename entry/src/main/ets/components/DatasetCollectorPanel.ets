@@ -1,7 +1,7 @@
 import { fileIo } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { CompressedFrame, FrameCompressor } from '../camera/FrameCompressor';
-import { DEFAULT_DEV_API_ADDRESS } from '../config/MobileConfig';
+import { DEFAULT_API_ADDRESS } from '../config/MobileConfig';
 import { DatasetSummary } from '../models/ConsoleModels';
 import { DatasetBrowseData, DatasetImageSummary, DatasetUploadData } from '../models/DatasetCollectionModels';
 import { ApiClient } from '../services/ApiClient';
@@ -16,7 +16,7 @@ export struct DatasetCollectorPanel {
   onUnauthorized: () => void = () => {
   };
 
-  private readonly client: ApiClient = new ApiClient(DEFAULT_DEV_API_ADDRESS);
+  private readonly client: ApiClient = new ApiClient(DEFAULT_API_ADDRESS);
   private readonly service: DatasetCollectionService = new DatasetCollectionService(this.client);
   private readonly compressor: FrameCompressor = new FrameCompressor();
   private selectedJpeg: ArrayBuffer | null = null;

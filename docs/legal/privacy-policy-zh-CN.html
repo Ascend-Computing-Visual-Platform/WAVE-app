@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WAVE 隐私政策</title><style>body{max-width:920px;margin:40px auto;padding:0 20px;font:16px/1.75 system-ui;color:#172033}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccd4e0;padding:8px;vertical-align:top}h1,h2{color:#111827}.notice{background:#fff7df;padding:12px}</style></head><body>
+<h1>WAVE 隐私政策（发布草案）</h1><p>版本：2026-08-03-v1；生效日期、个人信息处理者、联系方式与注册地址：<strong>[需要发布主体确认]</strong></p><p class="notice">本页需由发布主体和法务最终确认，并部署到正式公网 HTTPS 地址后才能用于 AppGallery Connect。</p>
+<h2>服务与处理目的</h2><p>WAVE 是 WAVE-cloud 的 HarmonyOS Phone 移动控制端和摄像头云推理端，按用户操作处理登录、工作区、项目、训练任务控制面、用户选择图片、模型与推理结果。摄像头压缩 JPEG 会上传 WAVE-cloud 推理，不是端侧离线推理。</p>
+<h2>个人信息处理清单</h2><table><tr><th>类别</th><th>内容与用途</th><th>保存</th></tr><tr><td>账号与凭据</td><td>用户名、显示名称、可选邮箱/头像、access token，用于登录和权限</td><td>Token 仅存 Asset Store；密码不落盘；服务端期限待主体确认</td></tr><tr><td>业务数据</td><td>工作区、项目、数据集、模型、任务、有限日志、指标与结果</td><td>客户端只保存有界脱敏摘要；服务端期限待确认</td></tr><tr><td>图片与摄像头</td><td>用户选择图片、当前预览及压缩 JPEG，用于数据集上传和云推理</td><td>原始摄像头帧不落盘；停止/离页停止上传；服务端期限待确认</td></tr><tr><td>网络与隐私选择</td><td>网络状态、错误摘要、政策版本与同意时间</td><td>最小化本地保存；撤回同意删除记录</td></tr></table>
+<h2>权限清单</h2><table><tr><th>权限</th><th>用途</th></tr><tr><td>INTERNET</td><td>访问 WAVE-cloud API</td></tr><tr><td>GET_NETWORK_INFO</td><td>离线状态与恢复提示</td></tr><tr><td>CAMERA</td><td>进入云推理、阅读用途并主动授权后用于预览和抽帧；拒绝不影响其他页面</td></tr></table><p>不申请位置、麦克风、通讯录、通知或广泛相册权限；图片使用系统 Picker。</p>
+<h2>存储、日志与安全</h2><p>Token 仅存 Asset Store/内存，Preferences 仅含隐私同意与脱敏摘要。退出、401 或撤回同意会清理相应会话和缓存。发布构建只允许 HTTPS、禁止服务器切换、隐藏 Mock 写入口和内部诊断，服务端错误展示前进行凭据脱敏。</p>
+<h2>第三方、跨境、保存期限</h2><p>客户端未集成广告、统计、推送、支付或社交 SDK。系统 Kit 用于网络、相机、图片、Picker 和安全存储。后端第三方云服务清单、共享字段、数据地区、跨境安排、日志/备份/业务数据期限：<strong>[需要发布主体确认]</strong>。</p>
+<h2>用户权利与删除</h2><p>用户可查看数据、退出、撤回同意，并在 App 内提交带请求编号和状态的账号与数据删除申请；申请不会立即危险地级联删除。身份核验、人工处理、法定保留、导出范围和处理时限：<strong>[需要发布主体确认]</strong>。</p>
+<h2>未成年人、更新与联系</h2><p>应用不专门面向未成年人；年龄门槛和监护机制待确认。政策更新会重新征得同意。投诉、客服、数据保护联系人和响应时限：<strong>[需要发布主体确认]</strong>。</p></body></html>

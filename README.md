@@ -15,6 +15,7 @@ WAVE 的独立 HarmonyOS 原生 Phone 客户端。工程使用 ArkTS、ArkUI、S
 | Mock 账本 | 整数分、幂等键、唯一 ledger id、默认关闭；不是支付或 Provider 充值 |
 | 摄像头云推理 | 用户选项目/项目内 ONNX；后置预览；长边 ≤640 JPEG；5/2/1/0.5 FPS、单在途背压/拥堵降速；真实 owner-scoped ONNX Runtime；检测框叠加 |
 | 安全网络层 | 集中 Bearer/envelope/status/error/timeout/cancel；401 清会话；非 DEBUG 只允许 HTTPS |
+| 隐私与删除 | 首次启动先展示本地隐私政策/用户协议；同意前不读取 Token、不联网、不申请相机；支持撤回同意并清理本地凭据/摘要，以及提交可审计的账号与数据删除申请 |
 
 “开始测试”目前禁用，因为 WAVE 后端尚无可审计的 test-job 创建/执行契约。queued 训练 Job 只表示已排队，真实执行仍需 Training Agent/Provider 层。
 
@@ -32,7 +33,18 @@ cd D:\GitHub\WAVE-app
 
 unsigned debug HAP：`entry\build\default\outputs\default\entry-default-unsigned.hap`。
 
-Phone 联调时，登录页 API 地址必须是手机可达的 WAVE-cloud 地址并包含 `/api/v1`。回环地址只在后端与客户端位于同一设备时有效。
+debug Phone 联调时，登录页 API 地址必须是手机可达的 WAVE-cloud 地址并包含 `/api/v1`。回环地址只在后端与客户端位于同一设备时有效。release 构建隐藏自定义地址、Mock 写入和内部诊断，并强制从 `WAVE_RELEASE_API_BASE_URL` 注入非内网 HTTPS `/api/v1` 地址。
+
+## AppGallery 发布准备
+
+仓库不保存 Release 证书、Profile、密码、正式域名、审核账号或 AGC 凭据。代码侧检查可直接运行：
+
+```powershell
+./scripts/release/check-repository-static.ps1
+./scripts/release/run-code-linter.ps1
+```
+
+配置发布主体确认的正式 HTTPS 后端与本地 DevEco Signing Config 后，使用 `scripts/release/build-release.ps1 -AssembleApp` 构建并校验 signed APP。未完成签名、真机、公网后端、法务/资质和 AGC 人工步骤前，不得称为可提交审核。
 
 ## 文档
 
@@ -41,6 +53,12 @@ Phone 联调时，登录页 API 地址必须是手机可达的 WAVE-cloud 地址
 - [开发指南](docs/mobile-development.md)
 - [测试证据](docs/mobile-testing.md)
 - [已知限制](docs/mobile-known-limitations.md)
+- [发布执行指南](docs/release/appgallery-release-guide.md)
+- [严格人工顺序](docs/release/manual-actions.md)
+- [发布阻塞项](docs/release/release-blockers.md)
+- [隐私政策草案](docs/legal/privacy-policy-zh-CN.md)
+- [用户协议草案](docs/legal/user-agreement-zh-CN.md)
+- [删除指南草案](docs/legal/data-deletion-guide-zh-CN.md)
 
 ## 迁移说明
 
