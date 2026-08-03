@@ -14,7 +14,7 @@
 
 ## Phone/模拟器验收
 
-设备不可用时所有项保持未勾选，并记录 `BLOCKED_BY_DEVICE`。
+模拟器不可用时所有项保持未勾选并记录 `BLOCKED_BY_DEVICE`。本次 HarmonyOS 6.1 模拟器可用，已完成 unsigned debug 隐私门禁与基础生命周期；signed release 与真实 Phone 仍记录为 `BLOCKED_BY_SIGNED_PHONE`。
 
 - [ ] 记录设备型号、HarmonyOS 版本、App 版本、commit、APP SHA-256。
 - [ ] signed APP 安装、冷启动和应用重启。

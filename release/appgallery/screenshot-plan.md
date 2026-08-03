@@ -1,6 +1,6 @@
 # AppGallery 真实截图计划
 
-当前无 connected Phone/模拟器证据：`BLOCKED_BY_DEVICE`。不生成伪造截图。所有市场截图必须来自与 signed 提交 APP 同一 commit/版本的真实运行页面，原始文件放在受控且默认不提交的目录，脱敏副本经人工确认后再上传 AGC。
+当前已有 HarmonyOS 6.1 模拟器的 unsigned debug 安装、冷启动和隐私页内部验证截图，但它不是市场提交截图。真实 Phone 与 signed release 仍为 `BLOCKED_BY_SIGNED_PHONE`。不生成伪造截图；所有市场截图必须来自与 signed 提交 APP 同一 commit/版本的真实 Phone 运行页面，原始文件放在受控且默认不提交的目录，脱敏副本经人工确认后再上传 AGC。
 
 推荐竖屏尺寸以 AGC 当前要求和实机分辨率为准，优先 1080×2400 或等比例高分辨率 PNG/JPEG；不得拉伸 UI。最终尺寸必须在提交当天核对 AGC 帮助页。
 
