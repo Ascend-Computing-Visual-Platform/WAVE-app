@@ -7,11 +7,11 @@
 
 ## 阻止“可以提交审核”声明
 
-- `BLOCKED_BY_DEVICE`：无 connected HarmonyOS Phone/模拟器验收证据，无 signed APP 安装、关键功能结果和真实截图。
+- `BLOCKED_BY_SIGNED_PHONE`：HarmonyOS 6.1 模拟器上已验证 unsigned debug 安装与启动，但尚无 signed APP 在真实 Phone 的安装、关键功能矩阵和正式截图证据。
 - `BLOCKED_BY_BACKEND`：无公网持续在线、可信 HTTPS 的 WAVE-cloud 生产环境及外部网络验收；生产域名、审核服务时段和推理模型未确认。
-- `ORGANIZATION_REQUIRED`：隐私/协议/删除 HTML 未经主体与法务确认，也没有正式公网 URL。
+- `USER_REQUIRED`：隐私/协议/删除 HTML 已按个人发布者mratgnothing改写，但生产服务商清单、公开邮箱和正式公网 URL 未补齐。
 - `USER_REQUIRED`：审核账号未在安全环境创建/验收；密码不能进入 Git。
-- `ORGANIZATION_REQUIRED`：发布主体、版权/软著或授权、APP 备案、商标、地区、年龄分级、第三方披露和适用行业/算法资质未确认。
+- `BLOCKED`：个人发布主体已确认，但当前暂无软件著作权/版权资质和 APP 备案；名称、图标、8 名成员贡献授权链、地区、年龄分级、第三方披露和适用行业/算法资质仍需真实确认。
 - `AGC_REQUIRED`：证书/Profile、AGC 表单、图标、真实截图、私密审核字段和提交确认未完成。
 
 ## 不属于完成证据
