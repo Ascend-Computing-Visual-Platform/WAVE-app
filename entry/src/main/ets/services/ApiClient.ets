@@ -1,5 +1,11 @@
 import { http } from '@kit.NetworkKit';
 import { DEBUG } from 'BuildProfile';
+import {
+  CUSTOM_API_ADDRESS_ENABLED,
+  DEFAULT_API_ADDRESS,
+  RELEASE_API_PLACEHOLDER
+} from '../config/MobileConfig';
+import { SensitiveDataRedactor } from '../security/SensitiveDataRedactor';
 
 export interface RawApiResponse {
   statusCode: number;
@@ -16,7 +22,11 @@ export class ApiClient {
   }
 
   setApiBase(apiBase: string): void {
-    this.apiBase = this.normalizeBase(apiBase);
+    const normalized: string = this.normalizeBase(apiBase);
+    if (!CUSTOM_API_ADDRESS_ENABLED && normalized !== this.normalizeBase(DEFAULT_API_ADDRESS)) {
+      throw new Error('正式构建不允许切换 WAVE API 地址');
+    }
+    this.apiBase = normalized;
   }
 
   getApiBase(): string {
@@ -40,7 +50,7 @@ export class ApiClient {
     }
     const serverMessage: string = detail ?? error ?? '';
     if (serverMessage.length > 0) {
-      throw new Error(serverMessage);
+      throw new Error(SensitiveDataRedactor.redact(serverMessage));
     }
     if (response.statusCode === 402) {
       throw new Error('余额不足或当前算力规格不可用');
@@ -165,6 +175,10 @@ export class ApiClient {
 
   private normalizeBase(value: string): string {
     const trimmed: string = value.trim();
+    if (!DEBUG && (trimmed.length === 0 || trimmed === RELEASE_API_PLACEHOLDER ||
+      trimmed.startsWith('@param:'))) {
+      throw new Error('正式构建缺少 RELEASE_API_BASE_URL');
+    }
     const lower: string = trimmed.toLocaleLowerCase();
     if (!lower.startsWith('http://') && !lower.startsWith('https://')) {
       throw new Error('WAVE API 地址必须使用 http:// 或 https://');

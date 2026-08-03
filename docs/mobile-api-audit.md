@@ -23,6 +23,7 @@ WAVE-cloud 已能支撑 Phone MVP 的读控制面：登录/用户、工作区、
 - 项目列表默认只返回根级项目，没有一次返回所有可读项目的轻量聚合 API；
 - SKU 价格/库存、Provider readiness、payload preview、preflight 或 simulation 不是真实资源已创建证据；
 - 服务端有 Socket.IO，但没有在本机 API 24 工具链中验证过的 ArkTS Socket.IO 客户端，MVP 用前台 5 秒 REST 轮询。
+- 账号删除现在提供 owner-only 的申请、查询和撤销契约；申请进入人工审核状态，不伪造对象存储/备份已删除。
 
 ## 执行与真实性边界
 
@@ -46,6 +47,8 @@ WAVE-cloud 已能支撑 Phone MVP 的读控制面：登录/用户、工作区、
 |---|---|---|
 | 登录 | `POST /auth/login` | form-urlencoded；返回 access token + user；无 refresh token |
 | 恢复用户 | `GET /auth/me` | 使用现有 token；401 后重新登录 |
+| 提交删除申请 | `POST /auth/me/deletion-requests` | 当前用户、固定二次确认；返回请求编号和 pending/processing 状态，不立即删除 |
+| 查询删除申请 | `GET /auth/me/deletion-requests/latest` | 只返回当前用户最新申请；客户端展示状态 |
 | 工作区 | `GET /workspaces/` | 当前用户所属工作区/角色/资源计数 |
 | 根级项目 | `GET /workspaces/{slug}/projects` | 逐项目 read 权限；不含文件夹内项目 |
 | 项目版本 | `GET /workspaces/{slug}/projects/{projectSlug}/versions` | 用于项目详情和训练 TaskSpec `version_id` |
@@ -84,8 +87,9 @@ WAVE-cloud 已能支撑 Phone MVP 的读控制面：登录/用户、工作区、
 | Pipeline 幂等 | 校验安全 key，将 user + key 映射为确定 Job id，指纹绑定 TaskSpec，捕获并发唯一冲突 | 重放同 Job、参数冲突 409、非法 key 422 |
 | Mock 充值/账变 | 配置默认 false，JWT 当前用户，整数分范围，确定 ledger id，DB 唯一性/并发处理 | 成功/重放/异额冲突/auth/开关 |
 | `/deploy/inference` | 保留旧 predictions/image/runtime/latency/output_shape/model_id，只增加字段；不伪造预/后处理耗时 | owner、兼容字段、MIME、空文件、大小 |
+| 账号删除申请 | owner-only、固定确认、pending 请求幂等复用；即时删除默认关闭 | auth、确认、创建/查询/复用/撤销、危险 DELETE 门禁 |
 
-本次全量后端回归为 `551 passed, 2 skipped`，见 `docs/mobile-testing.md`。
+当前分支回归结果见 `docs/mobile-testing.md`；历史基线数字不得代替当前发布分支验证。
 
 ## Socket.IO 审计结果
 

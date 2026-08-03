@@ -1,14 +1,18 @@
-# HarmonyOS Phone MVP 测试记录
+# HarmonyOS AppGallery 发布准备测试记录
 
-> 验证日期：2026-08-01
-> 分支：`codex/migrate-harmony-console`
-> 独立仓库起点：`93005d8d90b0f4d039ebcf4fee52fad2c12c1ed7`
+> 验证日期：2026-08-03
+>
+> 分支：`release/appgallery-readiness`
+>
+> WAVE-app 基线：`origin/master`@`da822f9`；WAVE-cloud 基线：`origin/dev`@`c1db36a`
 
 ## 自动化命令
 
 ```powershell
 # HarmonyOS 纯函数单测
 cd D:\GitHub\WAVE-app
+./scripts/release/check-repository-static.ps1
+./scripts/release/run-code-linter.ps1
 .\hvigorw.bat test --mode module -p module=entry@default -p product=default --no-daemon
 
 # unsigned debug HAP
@@ -29,20 +33,21 @@ git diff --check
 | 范围 | 结果 | 证据/覆盖 |
 |---|---|---|
 | ArkTS 严格编译 | 通过 | HarmonyOS 6.1.1 API 24；Camera/Network/Asset Store/Image Kit 路径均进入编译 |
-| release 模式编译 | 通过 | `buildMode=release` 成功；证明 `BuildProfile.DEBUG`/HTTPS 分支可编译，未代替真机 HTTPS 验收 |
-| OverlayMapper Hypium | 6/6 通过 | equal aspect、center-cover crop/clamp、无 bbox、contain letterbox、水平镜像、顺时针 90° |
-| DatasetCollectionService Hypium | 3/3 通过 | 当前后端相对 `preview_url`、无前导斜杠和绝对 OBS URL |
+| release 模式编译 | `BLOCKED` | 未提供真实 `WAVE_RELEASE_API_BASE_URL`；Wrapper 负向测试确认会立即失败，未用示例域名伪造通过 |
+| Hypium | 12/12 通过 | OverlayMapper 6、DatasetCollectionService 3、隐私政策版本 1、内存会话清理 1、敏感错误脱敏 1 |
+| Huawei CodeLinter | 通过 | 26 个 `entry/src/main/ets` 文件及 project 汇总均为 `defects=[]` |
+| 静态发布门禁 | `CODE_ONLY_PASS` | JSON/JSON5 38、Markdown 23；明确警告真实生产 URL 与签名未配置 |
 | OverlayMapper coverage | lines 92.86%，functions 100%，branches 77.78% | `entry/.test/default/outputs/test/reports/inference/index.html`；测试产物不入 Git |
-| 后端全量 pytest | 551 passed，2 skipped | 退出码 0；545 个已有依赖 deprecation warnings；209.94 秒 |
-| Black 后风险面专项 pytest | 55 passed | compute/deploy/jobs/task-specs；退出码 0；35.42 秒 |
-| 新增后端风险面 | 已被全量回归覆盖 | owner/auth、Job 固定迁移与 cancel、日志 tail、Pipeline 幂等、整数分 Mock 账本、推理 MIME/空文件/大小/模型 owner |
-| unsigned debug HAP | 构建通过 | 769,941 bytes；唯一警告为没有 signingConfig |
+| 后端全量 pytest | 596 passed，2 skipped | 退出码 0；558 个已有依赖 deprecation warnings；314.10 秒 |
+| 删除申请专项 pytest | 3/3 通过 | auth、固定确认、创建/查询/复用/撤销、即时删除默认关闭 |
+| Alembic 迁移专项 | 1 passed，2 skipped | SQLite 升级/表存在/降级通过；PostgreSQL/MySQL URL 未配置所以跳过 |
+| unsigned debug HAP | 构建通过 | 826,306 bytes；唯一 Hvigor 警告为没有 signingConfig |
 
 最终未签名 HAP：
 
 ```text
-D:\GitHub\WAVE-app\entry\build\default\outputs\default\entry-default-unsigned.hap
-SHA-256 0C18F91F413F50B4A5A564472C18ED85D255142B8638E6964A93524355B64C94
+entry\build\default\outputs\default\entry-default-unsigned.hap
+SHA-256 5C6AF76460028B90B8A980BF99A424530A119EE2103DEDE5E5A00BF3BA92E848
 ```
 
 ## 人工/真机验收清单
@@ -60,6 +65,6 @@ SHA-256 0C18F91F413F50B4A5A564472C18ED85D255142B8638E6964A93524355B64C94
 
 ## 证据解释
 
-Hvigor 成功证明当前 ArkTS、资源、权限和工程配置能由本机 API 24 工具链打包。Hypium 证明坐标纯函数在本机执行通过。pytest 证明服务端的权限、参数、幂等与兼容响应通过回归。
+Hvigor 成功证明当前 ArkTS、资源、权限和工程配置能由本机 API 24 工具链打包。Hypium 证明坐标、URL、政策版本、会话清理和脱敏纯逻辑在本机执行通过。CodeLinter 提供当前静态规则零缺陷结果。pytest 证明服务端权限、参数、幂等、迁移与兼容响应通过回归。
 
 这些证据不证明 signed 安装、Phone Camera Kit 生命周期、真实手机网络、真实云训练、真实 Provider 计费或特定模型精度。queued Job、quote、preview、readiness、simulation 和 Mock 账变都不是真实执行闭环证据。
