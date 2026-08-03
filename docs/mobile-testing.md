@@ -1,5 +1,29 @@
 # HarmonyOS AppGallery 发布准备测试记录
 
+## 个人发布主体跟进验证（2026-08-03）
+
+- 隔离分支：`codex/appgallery-personal-release`
+- 合并后基线：`origin/master@9f864c3`
+- Bundle Name：`com.wavecloud.mobile`
+- 版本：`1.0.0 (1000000)`
+- 新 unsigned debug HAP：829,179 bytes
+- SHA-256：`03E1749781E9CE007DCE1E1D29544F461164835A1DE6AF050AC389ADFEEDA383`
+- 设备：HarmonyOS 6.1.0.126(SP1DEVC00E120R4P11) Phone 模拟器，x86_64
+
+本次使用 `hdc install -r` 在不清空应用数据的情况下覆盖安装最终代码。冷启动停留在 `2026-08-03-v3` 隐私同意页，旧登录会话没有在同意前恢复；页面可分别打开隐私政策和用户协议，政策页显示个人信息处理者 `陈鹏宇`、联系电话与南京联系/注册地址，且不存在待填写占位符。此时 `CAMERA` 权限状态保持 `-1`，证明首次页未触发相机授权。
+
+点击“同意并继续”后，应用才恢复既有登录会话并进入移动控制台；再次强制停止并冷启动后，v3 同意状态和既有会话均正常恢复。项目页成功加载当前工作区和 1 个根级项目，未出现加载错误。进入摄像头页时，页面先展示上传用途说明，`CAMERA` 仍为 `-1`；只有点击“了解并请求摄像头权限”后系统才弹出授权框。选择“不允许”后，页面提示“摄像头权限被拒绝；控制台其他功能仍可使用”，并提供系统设置后的重试入口，权限状态仍为 `-1`，应用未崩溃。
+
+进程日志仅记录 `EntryAbility created` 和 `WAVE page loaded` 两条应用自有生命周期日志，未出现 token、密码、图片或完整业务响应。Home/重新打开完成后台与前台切换，无应用崩溃；系统日志中的并发 QoS `errno=4` 来自模拟器系统组件，不作为应用功能失败。
+
+CodeLinter 对 26 个 ArkTS 文件和工程汇总均为 `defects=[]`；Hypium/ArkTS type check 和 debug HAP 构建通过。严格 release 门禁按预期阻断，唯一代码外构建输入为真实 `WAVE_RELEASE_API_BASE_URL` 与用户私有签名材料。
+
+三份法律 HTML 使用真实 Chromium 390×844 视口渲染。首次检查发现默认盒模型导致窄屏溢出，改为 `border-box` 后三页均为 `clientWidth=390`、`scrollWidth=390`、`bodyWidth=390`，无横向溢出。
+
+本次没有执行允许摄像头、真实图像推理或真实 Phone 矩阵，也没有把模拟器 unsigned debug 结果写成市场发布证据。剩余验收仍需可达的正式 HTTPS 后端、审核账号、用户私有合法签名材料、正式隐私/协议 URL，以及真实 Phone。
+
+---
+
 > 验证日期：2026-08-03
 >
 > 分支：`release/appgallery-readiness`
@@ -41,21 +65,21 @@ git diff --check
 | 后端全量 pytest | 596 passed，2 skipped | 退出码 0；558 个已有依赖 deprecation warnings；314.10 秒 |
 | 删除申请专项 pytest | 3/3 通过 | auth、固定确认、创建/查询/复用/撤销、即时删除默认关闭 |
 | Alembic 迁移专项 | 1 passed，2 skipped | SQLite 升级/表存在/降级通过；PostgreSQL/MySQL URL 未配置所以跳过 |
-| unsigned debug HAP | 构建通过 | 826,306 bytes；唯一 Hvigor 警告为没有 signingConfig |
+| unsigned debug HAP | 构建通过 | 829,179 bytes；唯一 Hvigor 警告为没有 signingConfig |
 
 最终未签名 HAP：
 
 ```text
 entry\build\default\outputs\default\entry-default-unsigned.hap
-SHA-256 5C6AF76460028B90B8A980BF99A424530A119EE2103DEDE5E5A00BF3BA92E848
+SHA-256 03E1749781E9CE007DCE1E1D29544F461164835A1DE6AF050AC389ADFEEDA383
 ```
 
 ## 人工/真机验收清单
 
-以下项目需要合法签名、HarmonyOS Phone/模拟器、可达后端、账号与用户自有 ONNX 模型。本次环境不满足，因此不写成已通过：
+以下项目需要合法签名、真实 HarmonyOS Phone、正式可达后端、审核账号与用户自有 ONNX 模型。本次环境不满足，因此不写成已通过：
 
 - signed HAP 安装、启动、四 Tab 小屏布局、深色模式、安全区与前后台崩溃检查；
-- 首次允许、拒绝、永久拒绝后到系统设置重新允许 CAMERA；
+- 真实 Phone 上首次允许、拒绝、永久拒绝后到系统设置重新允许 CAMERA；
 - 后置相机被其他应用占用、系统中断、Surface 重建、横竖屏和页面切换；
 - Phone 到 WAVE-cloud 的局域网/HTTPS、401、超时、取消、离线摘要和重试；
 - PhotoViewPicker 选择/取消、20 MB 限制、JPEG 转换、可写数据集上传和带签名预览 URL；
