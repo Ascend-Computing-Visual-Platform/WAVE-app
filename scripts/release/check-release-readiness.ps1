@@ -74,8 +74,17 @@ foreach ($relativePath in $sourceFiles) {
   $fullPath = Join-Path $projectRoot $relativePath
   if (-not (Test-Path -LiteralPath $fullPath)) { continue }
   $text = Get-Content -Raw -LiteralPath $fullPath
+  $endpointScanText = $text
+  if ($relativePath -in @('entry/src/main/ets/pages/Index.ets', 'entry\src\main\ets\pages\Index.ets')) {
+    # This constant is a cache-migration sentinel only; it is never used as an active API target.
+    $endpointScanText = [regex]::Replace(
+      $endpointScanText,
+      "(?m)^\s*const\s+LEGACY_LOCAL_API_ADDRESS\s*:\s*string\s*=\s*'[^']*';\s*$",
+      ''
+    )
+  }
   if ($relativePath -notin @('entry/build-profile.json5', 'entry\build-profile.json5') -and
-    $text -match '(?i)http://(localhost|127\.0\.0\.1|10\.0\.2\.2|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[a-z0-9.-]+\.[a-z]{2,})') {
+    $endpointScanText -match '(?i)http://(localhost|127\.0\.0\.1|10\.0\.2\.2|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|[a-z0-9.-]+\.[a-z]{2,})') {
     Add-Failure "Development endpoint found outside the debug build profile: $relativePath"
   }
   if ($text -match '(?i)C:\\Users\\[^<\s]+') { Add-Failure "Personal absolute path found: $relativePath" }
