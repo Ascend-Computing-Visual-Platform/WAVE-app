@@ -71,6 +71,7 @@ import {
 } from '../state/PrivacyConsentStore';
 
 const JOB_POLL_INTERVAL_MS: number = 5000;
+const LEGACY_LOCAL_API_ADDRESS: string = 'http://127.0.0.1:5000/api/v1';
 
 @Entry
 @Component
@@ -2060,7 +2061,8 @@ struct Index {
     this.busy = true;
     const context: Context | null = this.hostContext();
     const cached: CachedSummary | null = context ? await this.summaryCache.load(context) : null;
-    if (CUSTOM_API_ADDRESS_ENABLED && cached && cached.api_address.length > 0) {
+    if (CUSTOM_API_ADDRESS_ENABLED && cached && cached.api_address.length > 0 &&
+      cached.api_address !== LEGACY_LOCAL_API_ADDRESS) {
       this.apiAddress = cached.api_address;
       this.client.setApiBase(cached.api_address);
     }
