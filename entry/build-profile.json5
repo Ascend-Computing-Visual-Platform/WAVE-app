@@ -3,7 +3,7 @@
   "buildOption": {
     "arkOptions": {
       "buildProfileFields": {
-        "API_BASE_URL": "http://127.0.0.1:5000/api/v1",
+        "API_BASE_URL": "http://115.120.250.215:30618/api/v1",
         "ALLOW_CUSTOM_API_ADDRESS": true,
         "ENABLE_MOCK_GRANT_UI": true,
         "ENABLE_INTERNAL_DIAGNOSTICS": true
