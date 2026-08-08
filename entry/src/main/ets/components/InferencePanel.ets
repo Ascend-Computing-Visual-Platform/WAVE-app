@@ -12,7 +12,7 @@ import {
 import { ApiClient } from '../services/ApiClient';
 import { InferenceService } from '../services/InferenceService';
 import { ProjectSummary } from '../models/ConsoleModels';
-import { DEFAULT_API_ADDRESS } from '../config/MobileConfig';
+import { DEFAULT_DEV_API_ADDRESS } from '../config/MobileConfig';
 
 const DEFAULT_FRAME_INTERVAL_MS: number = 500;
 const MAX_ADAPTIVE_INTERVAL_MS: number = 2000;
@@ -49,7 +49,7 @@ export struct InferencePanel {
   private cameraController: CameraFrameController | null = null;
   private frameTimer: number = -1;
   private surfaceId: string = '';
-  private client: ApiClient = new ApiClient(DEFAULT_API_ADDRESS);
+  private client: ApiClient = new ApiClient(DEFAULT_DEV_API_ADDRESS);
   private service: InferenceService = new InferenceService(this.client);
   private compressor: FrameCompressor = new FrameCompressor();
   private active: boolean = true;
@@ -131,12 +131,13 @@ export struct InferencePanel {
             LoadingProgress()
               .width(22)
               .height(22)
-              .color('#0284C7')
+              .color($r('app.color.brand_primary'))
           }
           Button('刷新模型')
             .fontSize(11)
             .height(32)
-            .backgroundColor('#0284C7')
+            .backgroundColor($r('app.color.brand_primary'))
+            .borderRadius(16)
             .onClick(() => {
               this.loadModels();
             })
@@ -197,7 +198,8 @@ export struct InferencePanel {
           Button('了解并请求摄像头权限')
             .width('100%')
             .height(36)
-            .backgroundColor('#0284C7')
+            .backgroundColor($r('app.color.brand_primary'))
+            .borderRadius(18)
             .onClick(() => {
               this.cameraPurposeAccepted = true;
               this.initializeCamera();
@@ -238,7 +240,8 @@ export struct InferencePanel {
               .width('100%')
               .fontSize(10)
               .enabled(!this.continuous && !this.inferenceBusy)
-              .backgroundColor(project.id === this.selectedProjectId ? '#0284C7' : '#64748B')
+              .backgroundColor(project.id === this.selectedProjectId ? $r('app.color.brand_primary') : '#64748B')
+              .borderRadius(16)
               .onClick(() => {
                 this.selectProject(project.id);
               })
@@ -274,7 +277,7 @@ export struct InferencePanel {
               .layoutWeight(1)
               Text(model.id === this.selectedModelId ? '已选择' : '选择')
                 .fontSize(11)
-                .fontColor(model.id === this.selectedModelId ? '#15803D' : '#0369A1')
+                .fontColor(model.id === this.selectedModelId ? '#15803D' : $r('app.color.brand_text'))
             }
             .width('100%')
             .padding(12)
@@ -299,7 +302,8 @@ export struct InferencePanel {
             .fontSize(9)
             .height(32)
             .enabled(!this.continuous)
-            .backgroundColor(this.baseFrameIntervalMs === 200 ? '#0284C7' : '#64748B')
+            .backgroundColor(this.baseFrameIntervalMs === 200 ? $r('app.color.brand_primary') : '#64748B')
+            .borderRadius(16)
             .onClick(() => {
               this.selectFrameInterval(200);
             })
@@ -308,7 +312,8 @@ export struct InferencePanel {
             .fontSize(9)
             .height(32)
             .enabled(!this.continuous)
-            .backgroundColor(this.baseFrameIntervalMs === 500 ? '#0284C7' : '#64748B')
+            .backgroundColor(this.baseFrameIntervalMs === 500 ? $r('app.color.brand_primary') : '#64748B')
+            .borderRadius(16)
             .onClick(() => {
               this.selectFrameInterval(500);
             })
@@ -317,7 +322,8 @@ export struct InferencePanel {
             .fontSize(9)
             .height(32)
             .enabled(!this.continuous)
-            .backgroundColor(this.baseFrameIntervalMs === 1000 ? '#0284C7' : '#64748B')
+            .backgroundColor(this.baseFrameIntervalMs === 1000 ? $r('app.color.brand_primary') : '#64748B')
+            .borderRadius(16)
             .onClick(() => {
               this.selectFrameInterval(1000);
             })
@@ -326,7 +332,8 @@ export struct InferencePanel {
             .fontSize(9)
             .height(32)
             .enabled(!this.continuous)
-            .backgroundColor(this.baseFrameIntervalMs === 2000 ? '#0284C7' : '#64748B')
+            .backgroundColor(this.baseFrameIntervalMs === 2000 ? $r('app.color.brand_primary') : '#64748B')
+            .borderRadius(16)
             .onClick(() => {
               this.selectFrameInterval(2000);
             })
@@ -337,7 +344,8 @@ export struct InferencePanel {
             .layoutWeight(1)
             .height(42)
             .enabled(this.cameraReady && this.selectedModelId.length > 0 && !this.inferenceBusy)
-            .backgroundColor(this.continuous ? '#B91C1C' : '#0284C7')
+            .backgroundColor(this.continuous ? '#B91C1C' : $r('app.color.brand_primary'))
+            .borderRadius(21)
             .onClick(() => {
               if (this.continuous) {
                 this.stopContinuous();
@@ -349,13 +357,13 @@ export struct InferencePanel {
             LoadingProgress()
               .width(30)
               .height(30)
-              .color('#0284C7')
+              .color($r('app.color.brand_primary'))
           }
         }
         .width('100%')
         Text(`当前间隔 ${(this.adaptiveFrameIntervalMs / 1000).toFixed(1)}s · 有效 ${this.effectiveFps().toFixed(2)} FPS · 上传 ${this.uploadedFrames.toString()} · 跳过 ${this.skippedFrames.toString()}`)
           .fontSize(10)
-          .fontColor('#0369A1')
+          .fontColor($r('app.color.brand_text'))
         Text(`上次客户端 RTT ${this.lastClientRttMs.toFixed(0)} ms · ${(this.lastUploadBytes / 1024).toFixed(1)} KB · ${this.lastOutputWidth.toString()}×${this.lastOutputHeight.toString()} JPEG。长边限 640、quality 72；上个请求未完成时不会并发上传。`)
           .fontSize(10)
           .fontColor($r('app.color.text_muted'))
@@ -371,7 +379,7 @@ export struct InferencePanel {
               .fontColor($r('app.color.text_primary'))
             Text(`${this.lastResult.runtime} · ONNX ${this.lastResult.latency_ms.toFixed(1)} ms · 总计 ${this.lastResult.server_total_latency_ms.toFixed(1)} ms`)
               .fontSize(11)
-              .fontColor('#0369A1')
+              .fontColor($r('app.color.brand_text'))
             Text(`${this.lastResult.task_type} · ${this.lastResult.predictions.length} 结果 · request ${this.lastResult.request_id}`)
               .fontSize(10)
               .fontColor($r('app.color.text_muted'))
@@ -413,7 +421,7 @@ export struct InferencePanel {
           }
           .width('100%')
           .padding(13)
-          .backgroundColor($r('app.color.soft_blue'))
+          .backgroundColor($r('app.color.soft_purple'))
           .borderRadius(12)
         }
       }

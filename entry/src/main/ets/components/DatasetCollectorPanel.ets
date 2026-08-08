@@ -1,7 +1,7 @@
 import { fileIo } from '@kit.CoreFileKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
 import { CompressedFrame, FrameCompressor } from '../camera/FrameCompressor';
-import { DEFAULT_API_ADDRESS } from '../config/MobileConfig';
+import { DEFAULT_DEV_API_ADDRESS } from '../config/MobileConfig';
 import { DatasetSummary } from '../models/ConsoleModels';
 import { DatasetBrowseData, DatasetImageSummary, DatasetUploadData } from '../models/DatasetCollectionModels';
 import { ApiClient } from '../services/ApiClient';
@@ -16,7 +16,7 @@ export struct DatasetCollectorPanel {
   onUnauthorized: () => void = () => {
   };
 
-  private readonly client: ApiClient = new ApiClient(DEFAULT_API_ADDRESS);
+  private readonly client: ApiClient = new ApiClient(DEFAULT_DEV_API_ADDRESS);
   private readonly service: DatasetCollectionService = new DatasetCollectionService(this.client);
   private readonly compressor: FrameCompressor = new FrameCompressor();
   private selectedJpeg: ArrayBuffer | null = null;
@@ -65,7 +65,7 @@ export struct DatasetCollectorPanel {
               LoadingProgress()
                 .width(22)
                 .height(22)
-                .color('#0284C7')
+                .color($r('app.color.brand_primary'))
             }
           }
           .width('100%')
@@ -103,6 +103,7 @@ export struct DatasetCollectorPanel {
                   .layoutWeight(1)
                   .height(42)
                   .backgroundColor('#64748B')
+                  .borderRadius(21)
                   .onClick(() => {
                     this.clearSelection();
                   })
@@ -110,7 +111,8 @@ export struct DatasetCollectorPanel {
                   .layoutWeight(2)
                   .height(42)
                   .enabled(!this.uploading)
-                  .backgroundColor('#6706CE')
+                  .backgroundColor($r('app.color.brand_primary'))
+                  .borderRadius(21)
                   .onClick(() => {
                     this.uploadSelected();
                   })
@@ -121,7 +123,8 @@ export struct DatasetCollectorPanel {
                 .width('100%')
                 .height(46)
                 .enabled(!this.uploading)
-                .backgroundColor('#0284C7')
+                .backgroundColor($r('app.color.brand_primary'))
+                .borderRadius(23)
                 .onClick(() => {
                   this.chooseImage();
                 })
@@ -154,6 +157,7 @@ export struct DatasetCollectorPanel {
                 .height(32)
                 .fontSize(11)
                 .backgroundColor('#475569')
+                .borderRadius(16)
                 .onClick(() => {
                   this.loadImages();
                 })
