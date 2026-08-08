@@ -2,31 +2,43 @@
   "color": [
     {
       "name": "start_window_background",
-      "value": "#F8FAFC"
+      "value": "#FEF7FF"
     },
     {
       "name": "page_background",
-      "value": "#F8FAFC"
+      "value": "#FEF7FF"
     },
     {
       "name": "surface_background",
-      "value": "#FFFFFF"
+      "value": "#F7F2FA"
     },
     {
       "name": "text_primary",
-      "value": "#0F172A"
+      "value": "#1D1B20"
     },
     {
       "name": "text_secondary",
-      "value": "#334155"
+      "value": "#49454F"
     },
     {
       "name": "text_muted",
-      "value": "#64748B"
+      "value": "#49454F"
     },
     {
       "name": "text_faint",
-      "value": "#94A3B8"
+      "value": "#79747E"
+    },
+    {
+      "name": "brand_primary",
+      "value": "#6706CE"
+    },
+    {
+      "name": "brand_text",
+      "value": "#4C1D95"
+    },
+    {
+      "name": "brand_secondary",
+      "value": "#E8DEF8"
     },
     {
       "name": "soft_blue",
@@ -46,7 +58,7 @@
     },
     {
       "name": "soft_purple",
-      "value": "#F3E8FF"
+      "value": "#E8DEF8"
     }
   ]
 }
