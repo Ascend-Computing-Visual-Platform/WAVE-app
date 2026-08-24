@@ -3,7 +3,7 @@ import { DEBUG } from 'BuildProfile';
 import {
   CUSTOM_API_ADDRESS_ENABLED,
   DEFAULT_API_ADDRESS,
-  RELEASE_API_PLACEHOLDER
+  RELEASE_API_PLACEHOLDER_PREFIX
 } from '../config/MobileConfig';
 import { SensitiveDataRedactor } from '../security/SensitiveDataRedactor';
 
@@ -175,8 +175,7 @@ export class ApiClient {
 
   private normalizeBase(value: string): string {
     const trimmed: string = value.trim();
-    if (!DEBUG && (trimmed.length === 0 || trimmed === RELEASE_API_PLACEHOLDER ||
-      trimmed.startsWith('@param:'))) {
+    if (!DEBUG && (trimmed.length === 0 || trimmed.startsWith(RELEASE_API_PLACEHOLDER_PREFIX))) {
       throw new Error('正式构建缺少 RELEASE_API_BASE_URL');
     }
     const lower: string = trimmed.toLocaleLowerCase();

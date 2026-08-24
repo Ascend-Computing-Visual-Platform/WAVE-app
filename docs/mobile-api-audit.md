@@ -1,7 +1,7 @@
 # HarmonyOS 移动端 API 审计
 
 > 审计日期：2026-08-01
-> App 分支：`codex/migrate-harmony-console`；后端契约来源为 WAVE-cloud `codex/feat-harmony-mobile-mvp`
+> 审计基线：WAVE-app `d711d46`；后端契约来源为 WAVE-cloud `385a97be`
 > 依据：FastAPI 路由/OpenAPI、Pydantic/SQLAlchemy 模型、后端服务与测试、Web API 客户端。HarmonyOS 客户端固定使用 `/api/v1/*`。
 
 ## 结论

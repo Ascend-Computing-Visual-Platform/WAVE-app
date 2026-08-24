@@ -29,7 +29,7 @@
       "name": "release",
       "arkOptions": {
         "buildProfileFields": {
-          "API_BASE_URL": "@param:waveReleaseApiBaseUrl",
+          "API_BASE_URL": "https://wave-acvp-cloud.site/api/v1",
           "ALLOW_CUSTOM_API_ADDRESS": false,
           "ENABLE_MOCK_GRANT_UI": false,
           "ENABLE_INTERNAL_DIAGNOSTICS": false

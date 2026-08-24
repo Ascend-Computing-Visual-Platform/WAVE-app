@@ -1,4 +1,6 @@
-# WAVE AppGallery 发布准备审计
+# WAVE AppGallery 发布准备审计（历史快照）
+
+> 本文是 2026-08-03 的历史审计，不再代表当前发布状态。2026-08-24 起请以 [release-blockers.md](release-blockers.md)、当前 release scripts、当前 signed APP 和真实设备/后端验收为准。
 
 审计基线：WAVE-app `origin/master`@`da822f9`；WAVE-cloud `origin/dev`@`c1db36a`；发布分支均为 `release/appgallery-readiness`。审计日期：2026-08-03。
 

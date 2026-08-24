@@ -1,8 +1,29 @@
 # HarmonyOS AppGallery 发布准备测试记录
 
-## 个人发布主体跟进验证（2026-08-03）
+## Competition release 验证（2026-08-24）
 
-- 隔离分支：`codex/appgallery-personal-release`
+当前源码已完成一次新的正式 release 构建，不再以 2026-08-03 的 unsigned 模拟器包作为最新构建证据。
+
+- Bundle Name：`com.wavecloud.mobile`。
+- 版本：`1.0.0 (1000000)`。
+- Release API：`https://wave-acvp-cloud.site/api/v1`，release 不允许自定义地址、Mock grant UI 或内部诊断。
+- `check-release-readiness.ps1`：`PASS`。
+- Huawei CodeLinter：工程与当前 ArkTS 文件均 `defects=[]`。
+- Hvigor unit tests：通过。
+- `assembleApp` release 构建：通过。
+- 当前 signed APP：`build/outputs/default/WAVE-app-default-signed.app`，797,236 bytes。
+- SHA-256：`212DC38D868F92B1610EA36526EA7CFA7BBB42FFC6EE918B7C549ABB7846CF4B`。
+- HarmonyOS `hap-sign-tool` 密码学验证：`SIGNATURE_VERIFIED=True`。
+- tracked `build-profile.json5` 不含签名材料；release 构建只在执行期间注入被 Git 忽略的本地 signing config，并在 `finally` 中恢复 tracked profile。
+- 公网首页、隐私政策、用户协议、数据删除指南均经 HTTPS 返回 HTTP 200。
+
+仍未完成的关键证据是**真实 HarmonyOS Phone**。当前 signed APP 已可作为真机候选包，但包签名、模拟器历史结果或编译通过都不能替代真机 Camera、登录、生产推理和前后台生命周期录像。生产 WAVE-cloud 的数据库依赖路径也必须在正式演示前恢复稳定。
+
+---
+
+## 个人发布主体跟进验证（2026-08-03，历史快照）
+
+- 验证提交：`c65d9bb`
 - 合并后基线：`origin/master@9f864c3`
 - Bundle Name：`com.wavecloud.mobile`
 - 版本：`1.0.0 (1000000)`

@@ -1,6 +1,7 @@
 param(
   [switch]$CodeOnly,
-  [switch]$SkipToolchain
+  [switch]$SkipToolchain,
+  [string]$SigningConfigPath = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,8 +30,12 @@ if ($moduleConfigText -notmatch '"deviceTypes"\s*:\s*\[\s*"phone"\s*\]') {
 }
 
 $moduleBuildProfile = Get-Content -Raw -LiteralPath (Join-Path $projectRoot 'entry\build-profile.json5')
-if ($moduleBuildProfile -notmatch '"API_BASE_URL"\s*:\s*"@param:waveReleaseApiBaseUrl"') {
-  Add-Failure 'Release API base URL is not a required Hvigor parameter'
+$expectedProductionApi = 'https://wave-acvp-cloud.site/api/v1'
+if ($moduleBuildProfile -notmatch ('"API_BASE_URL"\s*:\s*"' + [regex]::Escape($expectedProductionApi) + '"')) {
+  Add-Failure "Release API base URL must be fixed to $expectedProductionApi"
+}
+if ($moduleBuildProfile -match '@param:waveReleaseApiBaseUrl') {
+  Add-Failure 'Release API placeholder must not remain in the module build profile'
 }
 foreach ($flag in @('ALLOW_CUSTOM_API_ADDRESS', 'ENABLE_MOCK_GRANT_UI', 'ENABLE_INTERNAL_DIAGNOSTICS')) {
   if ($moduleBuildProfile -notmatch ('"' + $flag + '"\s*:\s*false')) {
@@ -38,24 +43,10 @@ foreach ($flag in @('ALLOW_CUSTOM_API_ADDRESS', 'ENABLE_MOCK_GRANT_UI', 'ENABLE_
   }
 }
 
-$productionApi = [string]$env:WAVE_RELEASE_API_BASE_URL
-if ([string]::IsNullOrWhiteSpace($productionApi)) {
-  if ($CodeOnly) { Add-Warning 'BLOCKED: RELEASE_API_BASE_URL is not configured' }
-  else { Add-Failure 'BLOCKED: RELEASE_API_BASE_URL is not configured' }
-} else {
-  try { $uri = [System.Uri]::new($productionApi) } catch { Add-Failure 'Production API URL is invalid'; $uri = $null }
-  if ($uri) {
-    if ($uri.Scheme -ne 'https') { Add-Failure 'Production API must use HTTPS' }
-    if (-not $uri.AbsolutePath.TrimEnd('/').EndsWith('/api/v1')) { Add-Failure 'Production API must end in /api/v1' }
-    $hostName = $uri.DnsSafeHost.ToLowerInvariant()
-    if ($hostName -match '(^|\.)(example\.(com|net|org)|invalid|test)$') {
-      Add-Failure 'Production API cannot use a reserved example, invalid, or test domain'
-    }
-    if ($hostName -in @('localhost', '127.0.0.1', '10.0.2.2', '::1') -or
-      $hostName -match '^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)') {
-      Add-Failure 'Production API cannot use localhost, emulator loopback, or a private address'
-    }
-  }
+try { $uri = [System.Uri]::new($expectedProductionApi) } catch { Add-Failure 'Production API URL is invalid'; $uri = $null }
+if ($uri) {
+  if ($uri.Scheme -ne 'https') { Add-Failure 'Production API must use HTTPS' }
+  if (-not $uri.AbsolutePath.TrimEnd('/').EndsWith('/api/v1')) { Add-Failure 'Production API must end in /api/v1' }
 }
 
 $trackedFiles = & git -C $projectRoot ls-files
@@ -102,14 +93,38 @@ if (-not $SkipToolchain) {
   if (-not (Test-Path -LiteralPath $sdkRoot)) { Add-Failure 'HarmonyOS SDK was not found' }
 }
 
-$signingNames = @(
-  'WAVE_SIGNING_STORE_FILE', 'WAVE_SIGNING_STORE_PASSWORD', 'WAVE_SIGNING_KEY_ALIAS',
-  'WAVE_SIGNING_KEY_PASSWORD', 'WAVE_SIGNING_CERT_FILE', 'WAVE_SIGNING_PROFILE_FILE'
-)
-$missingSigning = $signingNames | Where-Object { [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($_)) }
-if ($missingSigning.Count -gt 0) {
-  if ($CodeOnly) { Add-Warning 'BLOCKED: release signing credentials are not configured' }
-  else { Add-Failure 'BLOCKED: release signing credentials are not configured' }
+$trackedProjectProfilePath = Join-Path $projectRoot 'build-profile.json5'
+$trackedProjectProfile = Get-Content -Raw -LiteralPath $trackedProjectProfilePath
+if ($trackedProjectProfile -notmatch '"signingConfigs"\s*:\s*\[\s*\]') {
+  Add-Failure 'Tracked build-profile.json5 must not contain release signing material; use ignored local-signing.json5'
+}
+
+$effectiveSigningPath = if ([string]::IsNullOrWhiteSpace($SigningConfigPath)) {
+  Join-Path $projectRoot 'local-signing.json5'
+} elseif ([System.IO.Path]::IsPathRooted($SigningConfigPath)) {
+  [System.IO.Path]::GetFullPath($SigningConfigPath)
+} else {
+  [System.IO.Path]::GetFullPath((Join-Path $projectRoot $SigningConfigPath))
+}
+
+if (-not (Test-Path -LiteralPath $effectiveSigningPath)) {
+  if ($CodeOnly) { Add-Warning 'BLOCKED: ignored local release signing config is not configured' }
+  else { Add-Failure 'BLOCKED: ignored local release signing config is not configured' }
+} else {
+  $signingConfig = Get-Content -Raw -LiteralPath $effectiveSigningPath
+  if ($signingConfig -notmatch '"signingConfigs"\s*:\s*\[\s*\{' -or
+    $signingConfig -notmatch '"signingConfig"\s*:\s*"default"') {
+    Add-Failure 'Local signing config does not contain a default HarmonyOS signing configuration'
+  }
+
+  $rootPrefix = $projectRoot.TrimEnd('\\') + '\\'
+  if ($effectiveSigningPath.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+    $relativeSigningPath = $effectiveSigningPath.Substring($rootPrefix.Length).Replace('\\', '/')
+    & git -C $projectRoot ls-files --error-unmatch -- $relativeSigningPath *> $null
+    if ($LASTEXITCODE -eq 0) { Add-Failure "Local signing config must not be tracked: $relativeSigningPath" }
+    & git -C $projectRoot check-ignore -q -- $relativeSigningPath
+    if ($LASTEXITCODE -ne 0) { Add-Failure "Local signing config must be covered by .gitignore: $relativeSigningPath" }
+  }
 }
 
 foreach ($warning in $warnings) { Write-Warning $warning }
