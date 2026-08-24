@@ -23,6 +23,7 @@
 !/signing/signing-env.example.ps1
 /release-evidence/*
 !/release-evidence/README.md
+/release/competition/
 /.codelinter.log
 /arkPerfCheck.log
 /hpauditor.log
