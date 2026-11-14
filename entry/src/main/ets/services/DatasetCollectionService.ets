@@ -1,4 +1,8 @@
+import { JSON } from '@kit.ArkTS';
 import {
+  AutoAnnotateData,
+  AutoAnnotateEnvelope,
+  AutoAnnotateRequest,
   DatasetBrowseData,
   DatasetBrowseEnvelope,
   DatasetUploadData,
@@ -34,6 +38,26 @@ export class DatasetCollectionService {
       response, envelope.ok, envelope.error, envelope.detail, '上传数据集图片');
     if (!envelope.data) {
       throw new Error('图片上传接口未返回图片编号');
+    }
+    return envelope.data;
+  }
+
+  /** 调用云端标注模型为刚上传的图片生成检测框，结果由服务端写入数据集标注。 */
+  async autoAnnotate(workspaceSlug: string, projectSlug: string, imageIds: Array<string>,
+    token: string): Promise<AutoAnnotateData> {
+    const request: AutoAnnotateRequest = {
+      image_ids: imageIds,
+      model_id: null,
+      confidence_threshold: 0.5
+    };
+    const response: RawApiResponse = await this.client.postJson(
+      `/workspaces/${encodeURIComponent(workspaceSlug)}/projects/${encodeURIComponent(projectSlug)}/auto-annotate`,
+      JSON.stringify(request), token);
+    const envelope: AutoAnnotateEnvelope = JSON.parse(response.body) as AutoAnnotateEnvelope;
+    this.client.assertEnvelopeSuccess(
+      response, envelope.ok, envelope.error, envelope.detail, 'AI 自动标注');
+    if (!envelope.data) {
+      throw new Error('自动标注接口未返回结果');
     }
     return envelope.data;
   }

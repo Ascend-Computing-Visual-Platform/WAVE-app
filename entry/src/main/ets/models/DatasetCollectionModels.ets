@@ -36,3 +36,41 @@ export interface DatasetUploadEnvelope {
   error?: string;
   detail?: string;
 }
+
+/** POST /workspaces/{ws}/projects/{slug}/auto-annotate（WAVE-cloud projects.router）。 */
+export interface AutoAnnotateRequest {
+  image_ids: Array<string>;
+  model_id?: string | null;
+  confidence_threshold: number;
+}
+
+export interface AutoAnnotateBox {
+  class: string;
+  confidence: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface AutoAnnotateImage {
+  image_id: string;
+  width: number;
+  height: number;
+  annotations: Array<AutoAnnotateBox>;
+}
+
+export interface AutoAnnotateData {
+  images: Array<AutoAnnotateImage>;
+  annotated_count: number;
+  annotation_total: number;
+  persisted_count: number;
+  review_queue: Array<string>;
+}
+
+export interface AutoAnnotateEnvelope {
+  ok: boolean;
+  data?: AutoAnnotateData;
+  error?: string;
+  detail?: string;
+}
