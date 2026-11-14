@@ -37,6 +37,11 @@ foreach ($flag in @('ALLOW_CUSTOM_API_ADDRESS', 'ENABLE_MOCK_GRANT_UI', 'ENABLE_
     Add-Failure "Release flag $flag must be false"
   }
 }
+# 演示构建（buildMode=demo）只用于录制展示视频；release 选项必须显式关闭 DEMO_MODE。
+$releaseOption = [regex]::Match($moduleBuildProfile, '"name"\s*:\s*"release"[\s\S]*?"obfuscation"')
+if (-not $releaseOption.Success -or $releaseOption.Value -notmatch '"DEMO_MODE"\s*:\s*false') {
+  Add-Failure 'Release flag DEMO_MODE must be false'
+}
 
 $productionApi = [string]$env:WAVE_RELEASE_API_BASE_URL
 if ([string]::IsNullOrWhiteSpace($productionApi)) {

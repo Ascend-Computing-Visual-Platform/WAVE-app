@@ -3,10 +3,11 @@
   "buildOption": {
     "arkOptions": {
       "buildProfileFields": {
-        "API_BASE_URL": "http://203.0.113.10:30618/api/v1",
+        "API_BASE_URL": "https://wave-acvp-cloud.site/api/v1",
         "ALLOW_CUSTOM_API_ADDRESS": true,
         "ENABLE_MOCK_GRANT_UI": true,
-        "ENABLE_INTERNAL_DIAGNOSTICS": true
+        "ENABLE_INTERNAL_DIAGNOSTICS": true,
+        "DEMO_MODE": false
       },
       "runtimeOnly": {
         "packages": []
@@ -32,7 +33,8 @@
           "API_BASE_URL": "@param:waveReleaseApiBaseUrl",
           "ALLOW_CUSTOM_API_ADDRESS": false,
           "ENABLE_MOCK_GRANT_UI": false,
-          "ENABLE_INTERNAL_DIAGNOSTICS": false
+          "ENABLE_INTERNAL_DIAGNOSTICS": false,
+          "DEMO_MODE": false
         },
         "obfuscation": {
           "ruleOptions": {
@@ -41,6 +43,29 @@
           }
         }
       }
+    },
+    {
+      "name": "demo",
+      "arkOptions": {
+        "buildProfileFields": {
+          "API_BASE_URL": "https://wave-acvp-cloud.site/api/v1",
+          "ALLOW_CUSTOM_API_ADDRESS": false,
+          "ENABLE_MOCK_GRANT_UI": false,
+          "ENABLE_INTERNAL_DIAGNOSTICS": false,
+          "DEMO_MODE": true
+        }
+      }
+    }
+  ],
+  "buildModeBinder": [
+    {
+      "buildModeName": "demo",
+      "mappings": [
+        {
+          "targetName": "default",
+          "buildOptionName": "demo"
+        }
+      ]
     }
   ],
   "targets": [

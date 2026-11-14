@@ -19,19 +19,29 @@ WAVE 的独立 HarmonyOS 原生 Phone 客户端。工程使用 ArkTS、ArkUI、S
 
 “开始测试”目前禁用，因为 WAVE 后端尚无可审计的 test-job 创建/执行契约。queued 训练 Job 只表示已排队，真实执行仍需 Training Agent/Provider 层。
 
+## 界面与演示构建
+
+界面统一使用 `entry/src/main/ets/theme/WaveTheme.ets` 的设计系统（主色取自 WAVE Logo 紫色渐变）。录制功能展示视频时使用 `-p buildMode=demo` 构建：网络请求由内置演示云端应答，界面与正式构建一致；正式与调试构建不启用。详见 [演示构建与录制脚本](docs/demo-recording.md)。
+
 ## 快速构建
 
 前提：DevEco Studio 6.1 和 HarmonyOS API 24 SDK。若 DevEco 不在 `E:\DevEco Studio`，先设置 `DEVECO_STUDIO_HOME`。
 
 ```powershell
-cd D:\GitHub\WAVE-app
+cd D:\GitHub\WAVE\repos\WAVE-app
 & 'E:\DevEco Studio\tools\ohpm\bin\ohpm.bat' install --all
 .\hvigorw.bat test --mode module -p module=entry@default -p product=default --no-daemon
 .\hvigorw.bat assembleHap --mode module -p product=default `
   -p module=entry@default -p buildMode=debug --no-daemon
 ```
 
-unsigned debug HAP：`entry\build\default\outputs\default\entry-default-unsigned.hap`。
+在 Pura 90 模拟器上构建、安装并启动（等价于 DevEco 里点 Run）：
+
+```powershell
+.\scripts\run-on-emulator.ps1
+```
+
+`unsigned debug HAP：entry\build\default\outputs\default\entry-default-unsigned.hap`；配好签名后同名目录下还有 `entry-default-signed.hap`。
 
 debug Phone 联调时，登录页 API 地址必须是手机可达的 WAVE-cloud 地址并包含 `/api/v1`。回环地址只在后端与客户端位于同一设备时有效。release 构建隐藏自定义地址、Mock 写入和内部诊断，并强制从 `WAVE_RELEASE_API_BASE_URL` 注入非内网 HTTPS `/api/v1` 地址。
 
@@ -51,6 +61,7 @@ debug Phone 联调时，登录页 API 地址必须是手机可达的 WAVE-cloud 
 - [API 审计](docs/mobile-api-audit.md)
 - [架构](docs/mobile-architecture.md)
 - [开发指南](docs/mobile-development.md)
+- [演示构建与录制脚本](docs/demo-recording.md)
 - [测试证据](docs/mobile-testing.md)
 - [已知限制](docs/mobile-known-limitations.md)
 - [发布执行指南](docs/release/appgallery-release-guide.md)
