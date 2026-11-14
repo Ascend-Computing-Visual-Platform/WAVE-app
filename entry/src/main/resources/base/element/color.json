@@ -1,64 +1,19 @@
 {
   "color": [
-    {
-      "name": "start_window_background",
-      "value": "#FEF7FF"
-    },
-    {
-      "name": "page_background",
-      "value": "#FEF7FF"
-    },
-    {
-      "name": "surface_background",
-      "value": "#F7F2FA"
-    },
-    {
-      "name": "text_primary",
-      "value": "#1D1B20"
-    },
-    {
-      "name": "text_secondary",
-      "value": "#49454F"
-    },
-    {
-      "name": "text_muted",
-      "value": "#49454F"
-    },
-    {
-      "name": "text_faint",
-      "value": "#79747E"
-    },
-    {
-      "name": "brand_primary",
-      "value": "#6706CE"
-    },
-    {
-      "name": "brand_text",
-      "value": "#4C1D95"
-    },
-    {
-      "name": "brand_secondary",
-      "value": "#E8DEF8"
-    },
-    {
-      "name": "soft_blue",
-      "value": "#E0F2FE"
-    },
-    {
-      "name": "soft_green",
-      "value": "#DCFCE7"
-    },
-    {
-      "name": "soft_yellow",
-      "value": "#FEF3C7"
-    },
-    {
-      "name": "soft_red",
-      "value": "#FEE2E2"
-    },
-    {
-      "name": "soft_purple",
-      "value": "#E8DEF8"
-    }
+    { "name": "start_window_background", "value": "#2A1180" },
+    { "name": "page_background", "value": "#F5F3FC" },
+    { "name": "surface_background", "value": "#FFFFFF" },
+    { "name": "text_primary", "value": "#16123A" },
+    { "name": "text_secondary", "value": "#4F4A6B" },
+    { "name": "text_muted", "value": "#8C87A6" },
+    { "name": "text_faint", "value": "#A9A4C2" },
+    { "name": "brand_primary", "value": "#6C2FF4" },
+    { "name": "brand_text", "value": "#4D1BD6" },
+    { "name": "brand_secondary", "value": "#EFE8FF" },
+    { "name": "soft_blue", "value": "#E6F1FE" },
+    { "name": "soft_green", "value": "#E3F8EE" },
+    { "name": "soft_yellow", "value": "#FEF2E2" },
+    { "name": "soft_red", "value": "#FEE9E7" },
+    { "name": "soft_purple", "value": "#EFE8FF" }
   ]
 }

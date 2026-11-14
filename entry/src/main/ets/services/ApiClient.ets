@@ -3,8 +3,10 @@ import { DEBUG } from 'BuildProfile';
 import {
   CUSTOM_API_ADDRESS_ENABLED,
   DEFAULT_API_ADDRESS,
+  DEMO_BUILD,
   RELEASE_API_PLACEHOLDER
 } from '../config/MobileConfig';
+import { DemoCloud, DemoResponse } from '../demo/DemoCloud';
 import { SensitiveDataRedactor } from '../security/SensitiveDataRedactor';
 
 export interface RawApiResponse {
@@ -87,6 +89,9 @@ export class ApiClient {
 
   async postMultipartImage(path: string, jpeg: ArrayBuffer, token: string,
     remoteFileName: string = 'wave-camera-frame.jpg'): Promise<RawApiResponse> {
+    if (DEMO_BUILD) {
+      return this.demoRequest('POST', path, '', '', remoteFileName);
+    }
     this.requireAllowedTransport();
     const request: http.HttpRequest = http.createHttp();
     this.track(request);
@@ -134,6 +139,10 @@ export class ApiClient {
 
   private async request(path: string, method: http.RequestMethod, body: string,
     token: string, contentType: string, idempotencyKey: string = ''): Promise<RawApiResponse> {
+    if (DEMO_BUILD) {
+      return this.demoRequest(method === http.RequestMethod.GET ? 'GET' : 'POST',
+        path, body, idempotencyKey, '');
+    }
     this.requireAllowedTransport();
     const request: http.HttpRequest = http.createHttp();
     this.track(request);
@@ -171,6 +180,24 @@ export class ApiClient {
       this.untrack(request);
       request.destroy();
     }
+  }
+
+  /** 演示构建：由内置 DemoCloud 应答，并模拟网络往返耗时。 */
+  private async demoRequest(method: string, path: string, body: string,
+    idempotencyKey: string, fileName: string): Promise<RawApiResponse> {
+    const reply: DemoResponse = DemoCloud.shared().handle(method, path, body, idempotencyKey, fileName);
+    await new Promise<void>((resolve: () => void) => {
+      setTimeout(() => {
+        resolve();
+      }, reply.delayMs);
+    });
+    if (reply.statusCode === 401 && this.unauthorizedHandler) {
+      this.unauthorizedHandler();
+    }
+    return {
+      statusCode: reply.statusCode,
+      body: reply.body
+    };
   }
 
   private normalizeBase(value: string): string {

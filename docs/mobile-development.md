@@ -17,13 +17,17 @@
 DevEco Studio 选择 **Open**，打开：
 
 ```text
-D:\GitHub\WAVE-app
+D:\GitHub\WAVE\repos\WAVE-app
 ```
+
+> 不要用 `D:\GitHub\WAVE-app` 打开。那是 NTFS junction，hvigor 6.x 会校验
+> `fs.realpathSync.native(模块目录) === 模块目录`，junction 被解析成真实路径后会被判成
+> `00303149 Configuration Error / Path not found`，模块识别不出来，Run 配置也就为空。
 
 首次打开等待 OHPM/Hvigor 同步。命令行可重现同一过程：
 
 ```powershell
-cd D:\GitHub\WAVE-app
+cd D:\GitHub\WAVE\repos\WAVE-app
 & 'E:\DevEco Studio\tools\ohpm\bin\ohpm.bat' install --all
 .\hvigorw.bat test --mode module -p module=entry@default -p product=default --no-daemon
 .\hvigorw.bat assembleHap --mode module -p product=default `
@@ -40,9 +44,15 @@ mobile\harmony\entry\build\default\outputs\default\entry-default-unsigned.hap
 
 ## 签名与设备
 
-仓库故意不包 signingConfig。在 DevEco **Project Structure / Signing Configs** 中使用开发者自己的合法调试/发布签名，再选择 Phone/模拟器运行 `entry`。证书私钥、密码、profile 与个人签名文件不得提交到 Git。
+仓库故意不提交 signingConfig。本机调试时把 `local-signing.json5`（已被 Git 忽略）的内容并入 `build-profile.json5`，`products[].signingConfig` 指向 `default`；签名材料在 `D:\Doc\真·学习资料\揭榜挂帅`（`wavecloud_release.p12`、`WAVE Release Profile 2026Release.p7b`、`WAVE Release 2026.cer`）。这套 release 签名已验证可以装进 Pura 90 模拟器（HarmonyOS 6.1.1 API 24）。提交前用 `git checkout -- build-profile.json5` 还原。证书私钥、密码、profile 与个人签名文件不得提交到 Git。
+
+也可以改用 DevEco **Project Structure / Signing Configs** 自动生成调试签名。设备侧用 `.\scripts\run-on-emulator.ps1` 一键完成构建、安装与启动。
 
 首次真机验收按 `docs/mobile-testing.md` 人工清单执行，特别检查 CAMERA 拒绝/重试、Surface 重建、前后台释放、离线摘要与取消请求。
+
+## 演示构建
+
+`-p buildMode=demo` 生成演示包（`DEMO_MODE=true`），用于录制功能视频，不连接后端。构建、安装和录制流程见 [演示构建与录制脚本](demo-recording.md)。根目录 `build-profile.json5` 的 `buildModeSet` 需要保留 `demo` 一项；还原本地签名配置时注意不要把它一起删掉。
 
 ## 后端联调
 
