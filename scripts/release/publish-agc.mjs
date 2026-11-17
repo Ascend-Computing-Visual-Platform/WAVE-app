@@ -133,12 +133,13 @@ async function waitForPackage({ appId, packageId, token }) {
     }, undefined, 'compile-status');
     const entry = (result.pkgStateList || []).find((item) => item.pkgId === packageId);
     if (!entry) fail(`compile-status: no status for package ${packageId}`);
-    if (entry.successStatus === 0) {
+    const status = Number(entry.successStatus);
+    if (status === 0) {
       console.log('package parsed successfully');
       return;
     }
-    if (entry.successStatus === 2) fail(`compile-status: package ${packageId} failed to parse`);
-    if (![0, 1, 2].includes(entry.successStatus)) {
+    if (status === 2) fail(`compile-status: package ${packageId} failed to parse`);
+    if (![0, 1, 2].includes(status)) {
       fail(`compile-status: unexpected status ${entry.successStatus}`);
     }
     if (attempt < 16) await sleep(30_000);
