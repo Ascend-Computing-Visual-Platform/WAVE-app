@@ -71,10 +71,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fL -# -C - --retry 5 --retry-all-errors --retry-delay 5 \
-            --connect-timeout 30 --max-time 1800 --speed-time 120 --speed-limit 1024 \
-            -o "$RUNNER_TEMP/ohos-sdk.tar.gz" \
-            https://repo.huaweicloud.com/harmonyos/os/6.1-LTS/ohos-sdk-windows_linux-public.tar.gz
+          SDK_URL="https://repo.huaweicloud.com/harmonyos/os/6.1-LTS/ohos-sdk-windows_linux-public.tar.gz"
+          SDK_SIZE=3236338192
+          if [[ -f "$RUNNER_TEMP/ohos-sdk.tar.gz" && "$(stat -c%s "$RUNNER_TEMP/ohos-sdk.tar.gz")" == "$SDK_SIZE" ]]; then
+            echo "Using cached OpenHarmony SDK archive"
+          else
+            curl -fL -# -C - --retry 5 --retry-all-errors --retry-delay 5 \
+              --connect-timeout 30 --max-time 1800 --speed-time 120 --speed-limit 1024 \
+              -o "$RUNNER_TEMP/ohos-sdk.tar.gz" "$SDK_URL"
+          fi
           mkdir -p "$RUNNER_TEMP/ohos-sdk-archive" "$SDK_HOME"
           tar -xzf "$RUNNER_TEMP/ohos-sdk.tar.gz" -C "$RUNNER_TEMP/ohos-sdk-archive" \
             ohos-sdk/linux manifest_tag.xml
