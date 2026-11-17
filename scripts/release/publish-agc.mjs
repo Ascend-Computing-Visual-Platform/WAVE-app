@@ -184,11 +184,9 @@ async function submitReview({ appId, token }) {
 }
 
 async function main() {
-  const file = process.env.SIGNED_APP;
+  const preflight = process.argv.includes('--preflight');
   const appId = process.env.AGC_APP_ID || '6917612654119139787';
   const serviceAccountPath = process.env.AGC_SERVICE_ACCOUNT_JSON_FILE;
-  if (!file) fail('SIGNED_APP is required');
-  if (path.extname(file).toLowerCase() !== '.app') fail('SIGNED_APP must be a .app package');
   if (!serviceAccountPath) fail('AGC_SERVICE_ACCOUNT_JSON_FILE is required');
 
   const serviceAccount = JSON.parse(readFileSync(serviceAccountPath, 'utf8'));
@@ -196,9 +194,23 @@ async function main() {
     if (!serviceAccount[field]) fail(`service account is missing ${field}`);
   }
 
+  const token = serviceAccountToken(serviceAccount);
+  if (preflight) {
+    const appInfo = await api(token, appId, 'GET', APP_INFO_URL, {
+      appId,
+      releaseType: '1',
+    }, undefined, 'app-info');
+    const info = appInfo.appInfo || {};
+    console.log(`preflight ok: version ${info.versionNumber} (${info.versionCode}), releaseState ${info.releaseState}, reviewState ${info.reviewState}`);
+    return;
+  }
+
+  const file = process.env.SIGNED_APP;
+  if (!file) fail('SIGNED_APP is required');
+  if (path.extname(file).toLowerCase() !== '.app') fail('SIGNED_APP must be a .app package');
+
   const notes = (process.env.RELEASE_NOTES || '').trim()
     || `WAVE ${process.env.RELEASE_TAG || ''} 版本更新`.trim();
-  const token = serviceAccountToken(serviceAccount);
 
   const uploaded = await uploadPackage({ file, appId, token });
   await waitForPackage({ appId, packageId: uploaded.packageId, token });
