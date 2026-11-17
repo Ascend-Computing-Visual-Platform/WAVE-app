@@ -56,10 +56,10 @@ mobile\harmony\entry\build\default\outputs\default\entry-default-unsigned.hap
 
 ## 后端联调
 
-客户端只访问 WAVE-cloud `/api/v1`。debug 默认值位于 `entry/build-profile.json5`，debug 登录页可切换服务地址。Phone 上的 `127.0.0.1` 指向手机本身，联调时必须填手机可达的局域网地址或 HTTPS 域名，且保留 `/api/v1`。release 登录页不允许改址，由 Wrapper 从 `WAVE_RELEASE_API_BASE_URL` 注入地址。
+客户端只访问 WAVE-cloud `/api/v1`。debug 默认值位于 `entry/build-profile.json5`，debug 登录页可切换服务地址。Phone 上的 `127.0.0.1` 指向手机本身，联调时必须填手机可达的局域网地址或 HTTPS 域名，且保留 `/api/v1`。release 登录页不允许改址，默认使用 `https://wave-acvp-cloud.site/api/v1`；如需覆盖，由 Wrapper 从 `WAVE_RELEASE_API_BASE_URL` 注入地址。
 
 - debug 构建允许局域网 HTTP，用于本地调试。
-- release 构建脚本先拒绝缺失、示例、内网、非 HTTPS 或不以 `/api/v1` 结尾的地址；运行时 `ApiClient.requireAllowedTransport()` 再拒绝非 HTTPS 和自定义改址。
+- release 构建默认使用 `https://wave-acvp-cloud.site/api/v1`；脚本会拒绝示例、内网、非 HTTPS 或不以 `/api/v1` 结尾的地址。运行时 `ApiClient.requireAllowedTransport()` 再拒绝非 HTTPS 和自定义改址。
 - 请确保手机与后端可互访，防火墙/网关允许 API 端口，HTTPS 证书链可信。
 
 推理前，当前账号必须已在 WAVE 中上传可执行 `.onnx` 文件并关联所选项目。客户端只列出该项目中当前用户可读的 ONNX 模型，不携带固定样例模型，失败时不生成假预测。

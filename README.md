@@ -43,7 +43,7 @@ cd D:\GitHub\WAVE\repos\WAVE-app
 
 `unsigned debug HAP：entry\build\default\outputs\default\entry-default-unsigned.hap`；配好签名后同名目录下还有 `entry-default-signed.hap`。
 
-debug Phone 联调时，登录页 API 地址必须是手机可达的 WAVE-cloud 地址并包含 `/api/v1`。回环地址只在后端与客户端位于同一设备时有效。release 构建隐藏自定义地址、Mock 写入和内部诊断，并强制从 `WAVE_RELEASE_API_BASE_URL` 注入非内网 HTTPS `/api/v1` 地址。
+debug Phone 联调时，登录页 API 地址必须是手机可达的 WAVE-cloud 地址并包含 `/api/v1`。回环地址只在后端与客户端位于同一设备时有效。release 构建隐藏自定义地址、Mock 写入和内部诊断，默认连接 `https://wave-acvp-cloud.site/api/v1`；如需覆盖，设置 `WAVE_RELEASE_API_BASE_URL`。
 
 ## AppGallery 发布准备
 

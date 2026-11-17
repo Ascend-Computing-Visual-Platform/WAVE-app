@@ -27,11 +27,7 @@ if /I "%~1"=="buildMode" set "WAVE_BUILD_MODE_TOKEN=1"
 exit /b 0
 
 :configure_release
-if not defined WAVE_RELEASE_API_BASE_URL (
-  echo BLOCKED: RELEASE_API_BASE_URL is not configured
-  echo Set WAVE_RELEASE_API_BASE_URL to the real public HTTPS endpoint ending in /api/v1.
-  exit /b 3
-)
+if not defined WAVE_RELEASE_API_BASE_URL set "WAVE_RELEASE_API_BASE_URL=https://wave-acvp-cloud.site/api/v1"
 if /I not "%WAVE_RELEASE_API_BASE_URL:~0,8%"=="https://" (
   echo BLOCKED: WAVE_RELEASE_API_BASE_URL must use HTTPS
   exit /b 3

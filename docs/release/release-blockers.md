@@ -2,7 +2,7 @@
 
 ## 阻止 signed release 构建
 
-- `BLOCKED`：未提供真实 `WAVE_RELEASE_API_BASE_URL`；示例域名不得用于发布。
+- `RESOLVED`：release 构建默认使用 `https://wave-acvp-cloud.site/api/v1`；仍可用 `WAVE_RELEASE_API_BASE_URL` 覆盖。
 - `USER_REQUIRED`：未在本地 DevEco Signing Configs 配置合法 Release 证书、Profile、store、alias 和密码。
 
 ## 阻止“可以提交审核”声明

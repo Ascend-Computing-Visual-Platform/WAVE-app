@@ -7,7 +7,7 @@
 3. 部署 WAVE-cloud 到真实公网域名，配置可信 HTTPS、外部数据库、对象存储、生产 JWT/CORS/Provider 开关，关闭 Mock grant，并完成公网验收。
 4. 把法律 HTML 部署到正式 HTTPS 地址，验证无需登录即可访问，并回填 AGC 与 App 内正式链接方案。
 5. 在现有 Bundle Name `com.wavecloud.mobile` 对应应用下创建合法 Release 证书和 Profile，不新建替代包名。
-6. 在 DevEco Studio 本地 Signing Configs 配置秘密，设置 `WAVE_RELEASE_API_BASE_URL=https://真实域名/api/v1`，运行发布检查与 signed APP 构建。
+6. 在 DevEco Studio 本地 Signing Configs 配置秘密。release 构建默认使用 `https://wave-acvp-cloud.site/api/v1`；如需覆盖，设置 `WAVE_RELEASE_API_BASE_URL`，再运行发布检查与 signed APP 构建。
 7. 运行 `verify-package.ps1 -RequireSigned`，记录 commit、版本、SHA-256、大小和构建时间；不得把 unsigned 包改名冒充 signed。
 8. 在 HarmonyOS Phone 安装 signed APP，完成 `testing-checklist.md` 全部关键用例并收集真实截图。截图必须脱敏且与提交包同一 commit/版本。
 9. 在审核期间保持后端持续可访问，创建最小权限审核账号和真实可展示数据；密码只填 AGC 私密审核字段。

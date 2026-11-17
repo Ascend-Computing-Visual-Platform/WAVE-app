@@ -45,21 +45,20 @@ if (-not $releaseOption.Success -or $releaseOption.Value -notmatch '"DEMO_MODE"\
 
 $productionApi = [string]$env:WAVE_RELEASE_API_BASE_URL
 if ([string]::IsNullOrWhiteSpace($productionApi)) {
-  if ($CodeOnly) { Add-Warning 'BLOCKED: RELEASE_API_BASE_URL is not configured' }
-  else { Add-Failure 'BLOCKED: RELEASE_API_BASE_URL is not configured' }
-} else {
-  try { $uri = [System.Uri]::new($productionApi) } catch { Add-Failure 'Production API URL is invalid'; $uri = $null }
-  if ($uri) {
-    if ($uri.Scheme -ne 'https') { Add-Failure 'Production API must use HTTPS' }
-    if (-not $uri.AbsolutePath.TrimEnd('/').EndsWith('/api/v1')) { Add-Failure 'Production API must end in /api/v1' }
-    $hostName = $uri.DnsSafeHost.ToLowerInvariant()
-    if ($hostName -match '(^|\.)(example\.(com|net|org)|invalid|test)$') {
-      Add-Failure 'Production API cannot use a reserved example, invalid, or test domain'
-    }
-    if ($hostName -in @('localhost', '127.0.0.1', '10.0.2.2', '::1') -or
-      $hostName -match '^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)') {
-      Add-Failure 'Production API cannot use localhost, emulator loopback, or a private address'
-    }
+  $productionApi = 'https://wave-acvp-cloud.site/api/v1'
+  Write-Host "Using the built-in production API URL: $productionApi"
+}
+try { $uri = [System.Uri]::new($productionApi) } catch { Add-Failure 'Production API URL is invalid'; $uri = $null }
+if ($uri) {
+  if ($uri.Scheme -ne 'https') { Add-Failure 'Production API must use HTTPS' }
+  if (-not $uri.AbsolutePath.TrimEnd('/').EndsWith('/api/v1')) { Add-Failure 'Production API must end in /api/v1' }
+  $hostName = $uri.DnsSafeHost.ToLowerInvariant()
+  if ($hostName -match '(^|\.)(example\.(com|net|org)|invalid|test)$') {
+    Add-Failure 'Production API cannot use a reserved example, invalid, or test domain'
+  }
+  if ($hostName -in @('localhost', '127.0.0.1', '10.0.2.2', '::1') -or
+    $hostName -match '^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)') {
+    Add-Failure 'Production API cannot use localhost, emulator loopback, or a private address'
   }
 }
 
