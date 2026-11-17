@@ -22,3 +22,21 @@
 ./scripts/release/verify-package.ps1 -PackagePath '<signed.app>' -RequireSigned
 ./scripts/release/collect-release-evidence.ps1 -PackagePath '<signed.app>'
 ```
+
+## GitHub Release 自动发布
+
+`.github/workflows/appgallery-release-windows.yml` 只在 GitHub Release 状态为 `published` 时触发，预发布（prerelease）会跳过。流程为：Windows 构建 HarmonyOS 签名 APP → `verify-app` 校验 → 上传 AGC → 等待包解析 → 用 Release 正文作为 What's New → 提交审核。
+
+Repository secrets：
+
+- `HARMONYOS_SDK_URL`：HarmonyOS 6.1.1(24) SDK zip 的直链
+- `WAVE_SIGNING_P12_BASE64`、`WAVE_SIGNING_P7B_BASE64`
+- `WAVE_SIGNING_STORE_PASSWORD`、`WAVE_SIGNING_KEY_ALIAS`、`WAVE_SIGNING_KEY_PASSWORD`
+- `AGC_SERVICE_ACCOUNT_JSON`：AGC 服务账号 JSON 原文或 base64
+
+可选 Repository variable：
+
+- `AGC_APP_ID`：默认 `6917612654119139787`
+
+发布步骤：更新 `AppScope/app.json5` 版本 → 提交 → 创建 tag → 在 GitHub 创建并 publish release（正文写 What's New）。发布 Release 后会自动构建并提交审核；不要在同一次发布中重复点击。
+

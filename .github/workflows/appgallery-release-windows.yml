@@ -1,24 +1,28 @@
-name: AppGallery signed APP build (Windows)
+name: AppGallery release (published)
 
 on:
-  workflow_dispatch:
-    inputs:
-      sdk_url:
-        description: 'Direct HTTPS URL to a zip of the HarmonyOS 6.1.1(24) SDK (optional if HARMONYOS_SDK_URL secret is set)'
-        required: false
-        type: string
+  release:
+    types: [published]
 
 permissions:
   contents: read
 
+concurrency:
+  group: appgallery-release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
 jobs:
   build-signed-app:
+    if: ${{ !github.event.release.prerelease }}
     runs-on: windows-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
 
     steps:
-      - name: Checkout
+      - name: Checkout release tag
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
 
       - name: Set up Node 22
         uses: actions/setup-node@v4
@@ -55,13 +59,11 @@ jobs:
         shell: pwsh
         env:
           HARMONYOS_SDK_URL_SECRET: ${{ secrets.HARMONYOS_SDK_URL }}
-          SDK_URL_INPUT: ${{ inputs.sdk_url }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $sdkUrl = $env:SDK_URL_INPUT
-          if ([string]::IsNullOrWhiteSpace($sdkUrl)) { $sdkUrl = $env:HARMONYOS_SDK_URL_SECRET }
+          $sdkUrl = $env:HARMONYOS_SDK_URL_SECRET
           if ([string]::IsNullOrWhiteSpace($sdkUrl)) {
-            throw 'No SDK URL. Set the HARMONYOS_SDK_URL repository secret to a direct HTTPS zip of the HarmonyOS 6.1.1(24) SDK, or pass the sdk_url workflow input.'
+            throw 'No SDK URL. Set the HARMONYOS_SDK_URL repository secret to a direct HTTPS zip of the HarmonyOS 6.1.1(24) SDK.'
           }
 
           $zip = Join-Path $env:RUNNER_TEMP 'harmonyos-sdk.zip'
@@ -197,3 +199,31 @@ jobs:
           name: wave-appgallery-signed-app
           path: ${{ steps.build.outputs.app }}
           if-no-files-found: error
+
+      - name: Publish signed APP to AppGallery
+        shell: pwsh
+        env:
+          AGC_SERVICE_ACCOUNT_JSON: ${{ secrets.AGC_SERVICE_ACCOUNT_JSON }}
+          AGC_APP_ID: ${{ vars.AGC_APP_ID || '6917612654119139787' }}
+          RELEASE_NOTES: ${{ github.event.release.body }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          SIGNED_APP: ${{ steps.build.outputs.app }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ([string]::IsNullOrWhiteSpace($env:AGC_SERVICE_ACCOUNT_JSON)) {
+            throw 'Missing AGC_SERVICE_ACCOUNT_JSON secret.'
+          }
+          $raw = $env:AGC_SERVICE_ACCOUNT_JSON.Trim()
+          if (-not $raw.StartsWith('{')) {
+            $raw = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($raw))
+          }
+          $saPath = Join-Path $env:RUNNER_TEMP 'agc-service-account.json'
+          [IO.File]::WriteAllText($saPath, $raw, (New-Object System.Text.UTF8Encoding($false)))
+          $env:AGC_SERVICE_ACCOUNT_JSON_FILE = $saPath
+          node scripts/release/publish-agc.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Remove AGC service account file
+        if: always()
+        shell: pwsh
+        run: Remove-Item -Force (Join-Path $env:RUNNER_TEMP 'agc-service-account.json') -ErrorAction SilentlyContinue
