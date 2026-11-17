@@ -1,0 +1,160 @@
+name: AppGallery release (published)
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appgallery-release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  build-sign-publish:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      SIGNING_STORE_PASSWORD: ${{ secrets.WAVE_SIGNING_STORE_PASSWORD }}
+      SIGNING_KEY_ALIAS: ${{ secrets.WAVE_SIGNING_KEY_ALIAS }}
+      SIGNING_KEY_PASSWORD: ${{ secrets.WAVE_SIGNING_KEY_PASSWORD }}
+
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
+
+      - name: Set up workspace paths
+        shell: bash
+        run: |
+          {
+            echo "SDK_HOME=$RUNNER_TEMP/ohos-sdk/default"
+            echo "CLI_HOME=$RUNNER_TEMP/command-line-tools"
+            echo "SIGNING_P12=$RUNNER_TEMP/wave-release.p12"
+            echo "SIGNING_P7B=$RUNNER_TEMP/wave-release.p7b"
+            echo "SIGNING_CHAIN_PEM=$RUNNER_TEMP/agc-chain.pem"
+          } >> "$GITHUB_ENV"
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download OpenHarmony command-line tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-delay 5 -o "$RUNNER_TEMP/command-line-tools.tar" \
+            https://repo.huaweicloud.com/harmonyos/compiler/hvigor/6.0.0.868/command-line-tools.tar
+          mkdir -p "$CLI_HOME"
+          tar -xf "$RUNNER_TEMP/command-line-tools.tar" -C "$CLI_HOME" --strip-components=1
+          test -x "$CLI_HOME/bin/hvigorw"
+          echo "NODE_HOME=$(dirname "$(dirname "$(command -v node)")")" >> "$GITHUB_ENV"
+
+      - name: Download and extract OpenHarmony 6.1-LTS SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-delay 5 -o "$RUNNER_TEMP/ohos-sdk.tar.gz" \
+            https://repo.huaweicloud.com/harmonyos/os/6.1-LTS/ohos-sdk-windows_linux-public.tar.gz
+          mkdir -p "$RUNNER_TEMP/ohos-sdk-archive" "$SDK_HOME"
+          tar -xzf "$RUNNER_TEMP/ohos-sdk.tar.gz" -C "$RUNNER_TEMP/ohos-sdk-archive" \
+            ohos-sdk/linux manifest_tag.xml
+          for zip in "$RUNNER_TEMP"/ohos-sdk-archive/ohos-sdk/linux/*.zip; do
+            unzip -q -o "$zip" -d "$SDK_HOME"
+          done
+          mkdir -p "$SDK_HOME/23"
+          for dir in ets js native previewer toolchains; do
+            ln -sfn "$SDK_HOME/$dir" "$SDK_HOME/23/$dir"
+          done
+          test -f "$SDK_HOME/toolchains/lib/hap-sign-tool.jar"
+
+      - name: Install OHPM dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$CLI_HOME/bin:$PATH"
+          ohpm install --all
+
+      - name: Write signing material
+        shell: bash
+        env:
+          WAVE_SIGNING_P12_BASE64: ${{ secrets.WAVE_SIGNING_P12_BASE64 }}
+          WAVE_SIGNING_P7B_BASE64: ${{ secrets.WAVE_SIGNING_P7B_BASE64 }}
+          WAVE_SIGNING_CHAIN_PEM_BASE64: ${{ secrets.WAVE_SIGNING_CHAIN_PEM_BASE64 }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$WAVE_SIGNING_P12_BASE64" | base64 -d > "$SIGNING_P12"
+          printf '%s' "$WAVE_SIGNING_P7B_BASE64" | base64 -d > "$SIGNING_P7B"
+          printf '%s' "$WAVE_SIGNING_CHAIN_PEM_BASE64" | base64 -d > "$SIGNING_CHAIN_PEM"
+          test -s "$SIGNING_P12"
+          test -s "$SIGNING_P7B"
+          test -s "$SIGNING_CHAIN_PEM"
+
+      - name: Prepare OpenHarmony release profile
+        shell: bash
+        run: node scripts/release/prepare-openharmony-build.mjs
+
+      - name: Build release APP
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$CLI_HOME/bin:$PATH"
+          export OHOS_BASE_SDK_HOME="$SDK_HOME"
+          export DEVECO_SDK_HOME="$SDK_HOME"
+          export LANG=C.UTF-8
+          export LC_ALL=C.UTF-8
+          hvigorw assembleApp --mode project -p product=default -p buildMode=release \
+            --no-daemon --stacktrace
+
+      - name: Sign and verify APP
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x scripts/release/sign-openharmony.sh
+          ./scripts/release/sign-openharmony.sh
+
+      - name: Publish signed APP to AppGallery
+        if: ${{ vars.AGC_PUBLISH_ENABLED == 'true' }}
+        shell: bash
+        env:
+          AGC_SERVICE_ACCOUNT_JSON: ${{ secrets.AGC_SERVICE_ACCOUNT_JSON }}
+          AGC_APP_ID: ${{ vars.AGC_APP_ID || '6917612654119139787' }}
+          RELEASE_NOTES: ${{ github.event.release.body }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          SA="$RUNNER_TEMP/agc-service-account.json"
+          if [[ "$AGC_SERVICE_ACCOUNT_JSON" == \{* ]]; then
+            printf '%s' "$AGC_SERVICE_ACCOUNT_JSON" > "$SA"
+          else
+            printf '%s' "$AGC_SERVICE_ACCOUNT_JSON" | base64 -d > "$SA"
+          fi
+          AGC_SERVICE_ACCOUNT_JSON_FILE="$SA" node scripts/release/publish-agc.mjs
+
+      - name: AGC publish disabled
+        if: ${{ vars.AGC_PUBLISH_ENABLED != 'true' }}
+        shell: bash
+        run: echo "AGC_PUBLISH_ENABLED is not true; build and signature verified, upload/submission skipped."
+
+      - name: Upload signed APP
+        uses: actions/upload-artifact@v4
+        with:
+          name: wave-appgallery-signed-app
+          path: ${{ env.SIGNED_APP }}
+          if-no-files-found: error
+
+      - name: Remove AGC service account file
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/agc-service-account.json"

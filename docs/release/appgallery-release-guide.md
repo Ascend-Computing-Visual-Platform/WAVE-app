@@ -25,18 +25,21 @@
 
 ## GitHub Release 自动发布
 
-`.github/workflows/appgallery-release-windows.yml` 只在 GitHub Release 状态为 `published` 时触发，预发布（prerelease）会跳过。流程为：Windows 构建 HarmonyOS 签名 APP → `verify-app` 校验 → 上传 AGC → 等待包解析 → 用 Release 正文作为 What's New → 提交审核。
+`.github/workflows/appgallery-release.yml` 只在 GitHub Release 状态为 `published` 时触发，预发布（prerelease）会跳过。流程为：Ubuntu 下载公开的 OpenHarmony 6.1-LTS SDK → `assembleApp` 构建 → `hap-sign-tool` 用 AGC 证书签名 HAP/APP → `verify-app` 校验 → 上传 AGC → 等待包解析 → 用 Release 正文作为 What's New → 提交审核。
 
 Repository secrets：
 
-- `HARMONYOS_SDK_URL`：HarmonyOS 6.1.1(24) SDK zip 的直链
-- `WAVE_SIGNING_P12_BASE64`、`WAVE_SIGNING_P7B_BASE64`
+- `WAVE_SIGNING_P12_BASE64`、`WAVE_SIGNING_P7B_BASE64`、`WAVE_SIGNING_CHAIN_PEM_BASE64`
 - `WAVE_SIGNING_STORE_PASSWORD`、`WAVE_SIGNING_KEY_ALIAS`、`WAVE_SIGNING_KEY_PASSWORD`
 - `AGC_SERVICE_ACCOUNT_JSON`：AGC 服务账号 JSON 原文或 base64
 
-可选 Repository variable：
+Repository variables：
 
 - `AGC_APP_ID`：默认 `6917612654119139787`
+- `AGC_PUBLISH_ENABLED`：设为 `true` 才会上传并提交审核；未设置时只构建、签名和校验，并上传签名 APP artifact
 
-发布步骤：更新 `AppScope/app.json5` 版本 → 提交 → 创建 tag → 在 GitHub 创建并 publish release（正文写 What's New）。发布 Release 后会自动构建并提交审核；不要在同一次发布中重复点击。
+发布步骤：更新 `AppScope/app.json5` 版本 → 提交 → 创建 tag → 在 GitHub 创建并 publish release（正文写 What's New）。发布 Release 后会自动构建并提交审核；不要在同一次发布中重复触发。
+
+注意：CI 产出的是 OpenHarmony runtime 包（API 23），与商店现有 1.0.0 的 HarmonyOS runtime 不同。需要严格 HarmonyOS runtime 时，必须在 Windows/macOS 的 DevEco Studio 本地构建并签名。
+
 
