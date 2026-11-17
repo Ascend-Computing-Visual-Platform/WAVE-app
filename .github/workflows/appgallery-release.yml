@@ -61,11 +61,19 @@ jobs:
           test -x "$CLI_HOME/bin/hvigorw"
           echo "NODE_HOME=$(dirname "$(dirname "$(command -v node)")")" >> "$GITHUB_ENV"
 
+      - name: Cache OpenHarmony SDK archive
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/ohos-sdk.tar.gz
+          key: ohos-sdk-6.1-lts-3236338192
+
       - name: Download and extract OpenHarmony 6.1-LTS SDK
         shell: bash
         run: |
           set -euo pipefail
-          curl -fL --retry 5 --retry-delay 5 -o "$RUNNER_TEMP/ohos-sdk.tar.gz" \
+          curl -fL -# --retry 5 --retry-all-errors --retry-delay 5 \
+            --connect-timeout 30 --max-time 1800 --speed-time 120 --speed-limit 1024 \
+            -o "$RUNNER_TEMP/ohos-sdk.tar.gz" \
             https://repo.huaweicloud.com/harmonyos/os/6.1-LTS/ohos-sdk-windows_linux-public.tar.gz
           mkdir -p "$RUNNER_TEMP/ohos-sdk-archive" "$SDK_HOME"
           tar -xzf "$RUNNER_TEMP/ohos-sdk.tar.gz" -C "$RUNNER_TEMP/ohos-sdk-archive" \
@@ -73,6 +81,7 @@ jobs:
           for zip in "$RUNNER_TEMP"/ohos-sdk-archive/ohos-sdk/linux/*.zip; do
             unzip -q -o "$zip" -d "$SDK_HOME"
           done
+          rm -rf "$RUNNER_TEMP/ohos-sdk-archive"
           mkdir -p "$SDK_HOME/23"
           for dir in ets js native previewer toolchains; do
             ln -sfn "$SDK_HOME/$dir" "$SDK_HOME/23/$dir"
