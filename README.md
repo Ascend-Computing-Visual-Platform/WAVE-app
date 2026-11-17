@@ -47,7 +47,7 @@ debug Phone 联调时，登录页 API 地址必须是手机可达的 WAVE-cloud 
 
 ## AppGallery 发布准备
 
-仓库不保存 Release 证书、Profile、密码、正式域名、审核账号或 AGC 凭据。代码侧检查可直接运行：
+仓库不保存 Release 证书、Profile、密码、审核账号或 AGC 凭据。代码侧检查可直接运行：
 
 ```powershell
 ./scripts/release/check-repository-static.ps1
