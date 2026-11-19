@@ -50,6 +50,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up Python for release package checks
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Test release package checks
+        run: python -m unittest discover -s scripts/release -p 'test_*.py'
+
       - name: Download OpenHarmony command-line tools
         shell: bash
         run: |
@@ -137,6 +145,12 @@ jobs:
           set -euo pipefail
           chmod +x scripts/release/sign-openharmony.sh
           ./scripts/release/sign-openharmony.sh
+
+      - name: Check final signed APP configuration
+        shell: bash
+        run: |
+          python scripts/release/check-appgallery-package.py "$SIGNED_APP" \
+            --build-profile entry/build/default/generated/profile/default/BuildProfile.ets
 
       - name: Publish signed APP to AppGallery
         if: ${{ vars.AGC_PUBLISH_ENABLED == 'true' }}

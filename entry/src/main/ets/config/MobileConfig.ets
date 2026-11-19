@@ -10,7 +10,6 @@ export const DEFAULT_API_ADDRESS: string = API_BASE_URL;
 export const CUSTOM_API_ADDRESS_ENABLED: boolean = ALLOW_CUSTOM_API_ADDRESS;
 export const MOCK_GRANT_UI_ENABLED: boolean = ENABLE_MOCK_GRANT_UI;
 export const INTERNAL_DIAGNOSTICS_ENABLED: boolean = ENABLE_INTERNAL_DIAGNOSTICS;
-export const RELEASE_API_PLACEHOLDER: string = '@param:waveReleaseApiBaseUrl';
 
 // 演示构建（buildMode=demo）开启：ApiClient 不发起网络请求，改由 demo/DemoCloud 应答。
 // 只用于录制功能展示视频；debug/release 构建恒为 false。

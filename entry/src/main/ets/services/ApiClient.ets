@@ -3,8 +3,7 @@ import { DEBUG } from 'BuildProfile';
 import {
   CUSTOM_API_ADDRESS_ENABLED,
   DEFAULT_API_ADDRESS,
-  DEMO_BUILD,
-  RELEASE_API_PLACEHOLDER
+  DEMO_BUILD
 } from '../config/MobileConfig';
 import { DemoCloud, DemoResponse } from '../demo/DemoCloud';
 import { SensitiveDataRedactor } from '../security/SensitiveDataRedactor';
@@ -202,7 +201,7 @@ export class ApiClient {
 
   private normalizeBase(value: string): string {
     const trimmed: string = value.trim();
-    if (!DEBUG && (trimmed.length === 0 || trimmed === RELEASE_API_PLACEHOLDER ||
+    if (!DEBUG && (trimmed.length === 0 ||
       trimmed.startsWith('@param:'))) {
       throw new Error('正式构建缺少 RELEASE_API_BASE_URL');
     }

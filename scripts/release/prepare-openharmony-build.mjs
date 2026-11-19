@@ -41,7 +41,11 @@ writeJson(buildProfilePath, profile);
 const modulePath = path.join(root, 'entry/src/main/module.json5');
 const moduleConfig = readJson(modulePath);
 if (!moduleConfig?.module) throw new Error('module.json5 has no module block');
-moduleConfig.module.deviceTypes = ['default'];
-writeJson(modulePath, moduleConfig);
+// AppGallery rejects the OpenHarmony "default" device type. Keep the source
+// phone declaration; an SDK that cannot build it must fail instead of publishing
+// a package with a different device contract.
+if (JSON.stringify(moduleConfig.module.deviceTypes) !== JSON.stringify(['phone'])) {
+  throw new Error('AppGallery release must declare deviceTypes: ["phone"]');
+}
 
 console.log('OpenHarmony build prepared: target 6.1.0(23), runtime OpenHarmony, unsigned output');

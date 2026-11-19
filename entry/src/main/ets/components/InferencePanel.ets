@@ -78,6 +78,7 @@ export struct InferencePanel {
   private service: InferenceService = new InferenceService(this.client);
   private compressor: FrameCompressor = new FrameCompressor();
   private active: boolean = true;
+  private lifecycleGeneration: number = 0;
   private latencyTotal: number = 0;
 
   @State private models: Array<ModelSummary> = [];
@@ -134,6 +135,7 @@ export struct InferencePanel {
 
   onPageHide(): void {
     this.active = false;
+    this.lifecycleGeneration += 1;
     this.stopContinuous();
     this.client.cancelAll();
     if (!DEMO_BUILD) {
@@ -143,6 +145,7 @@ export struct InferencePanel {
 
   aboutToDisappear(): void {
     this.active = false;
+    this.lifecycleGeneration += 1;
     this.stopContinuous();
     this.client.cancelAll();
     if (!DEMO_BUILD) {
@@ -778,8 +781,21 @@ export struct InferencePanel {
           this.stopContinuous();
         }
       });
-    this.cameraController = new CameraFrameController(context, listener);
-    await this.cameraController.requestPermissionAndStart(this.surfaceId);
+    const controller: CameraFrameController = new CameraFrameController(context, listener);
+    this.cameraController = controller;
+    try {
+      await controller.requestPermissionAndStart(this.surfaceId);
+      if (!controller.isReady() && this.cameraController === controller) {
+        this.cameraController = null;
+        await controller.release(false);
+      }
+    } catch (error) {
+      if (this.cameraController === controller) {
+        this.cameraController = null;
+      }
+      await controller.release(false);
+      this.statusMessage = '摄像头初始化失败，请重试';
+    }
   }
 
   private async releaseCamera(): Promise<void> {
@@ -862,6 +878,7 @@ export struct InferencePanel {
       return;
     }
     this.inferenceBusy = true;
+    const generation: number = this.lifecycleGeneration;
     this.errorMessage = '';
     const startedAt: number = Date.now();
     try {
@@ -872,7 +889,7 @@ export struct InferencePanel {
       }
       const result: InferenceData = await this.service.infer(
         this.selectedModelId, payload, 0.25, this.token);
-      if (!this.active || !this.continuous) {
+      if (generation !== this.lifecycleGeneration || !this.active || !this.continuous) {
         return;
       }
       this.lastResult = result;
@@ -882,8 +899,10 @@ export struct InferencePanel {
       this.adaptFrameInterval(this.lastClientRttMs);
       this.updateOverlays();
     } catch (error) {
-      this.errorMessage = this.errorText(error, '识别请求失败');
-      this.stopContinuous();
+      if (generation === this.lifecycleGeneration) {
+        this.errorMessage = this.errorText(error, '识别请求失败');
+        this.stopContinuous();
+      }
     } finally {
       this.inferenceBusy = false;
     }

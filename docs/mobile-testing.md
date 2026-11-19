@@ -1,5 +1,7 @@
 # HarmonyOS AppGallery 发布准备测试记录
 
+最新的 2.0.0 审核故障复现与 release 验证见 [2026-11-19 修复记录](release/appgallery-fixes-2026-11-19.md)。以下 2026-08-03 内容为历史记录，不能作为当前版本或正式签名包的通过证据。
+
 ## 个人发布主体跟进验证（2026-08-03）
 
 - 隔离分支：`codex/appgallery-personal-release`

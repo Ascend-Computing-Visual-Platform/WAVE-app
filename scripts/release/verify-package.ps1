@@ -11,6 +11,13 @@ if ($item.Extension.ToLowerInvariant() -notin @('.hap', '.app')) {
   Write-Error 'Package must be a HAP or APP file'; exit 2
 }
 $hash = Get-FileHash -Algorithm SHA256 -LiteralPath $resolvedPath
+if ($RequireSigned -or $RequireResolvedReleaseConfig) {
+  # Inspect decompressed inner HAPs as well; scanning only the APP ZIP bytes
+  # misses placeholders and invalid device declarations inside nested archives.
+  $expectedApi = if ($env:WAVE_RELEASE_API_BASE_URL) { $env:WAVE_RELEASE_API_BASE_URL } else { 'https://wave-acvp-cloud.site/api/v1' }
+  & python (Join-Path $PSScriptRoot 'check-appgallery-package.py') $resolvedPath --expected-api $expectedApi
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
 $signatureEntries = @()
 $releasePlaceholderFound = $false
 try {

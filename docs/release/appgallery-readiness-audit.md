@@ -27,7 +27,7 @@
 
 - API 请求集中在 `ApiClient`，设置连接/读取超时、禁用缓存、支持取消；401 触发 Token 清理并回到登录。
 - access token 仅进入 Asset Store 和进程内存；密码只进入一次 form 请求，登录成功后清空，不写 Preferences。
-- release 的 `API_BASE_URL` 必须由 `waveReleaseApiBaseUrl` 参数提供；Wrapper 和发布脚本在缺失时失败，不回退到 HTTP/localhost。
+- 2026-11-19 更正：`buildProfileFields` 中的 `@param:waveReleaseApiBaseUrl` 曾原样进入正式包并导致启动异常。现在 release 使用真实 HTTPS 默认值，由模块 Hvigor hook 显式处理参数/环境变量覆盖，并在构建阶段校验。最终 APP/HAP 另由包检查脚本核验，见 [审核修复记录](appgallery-fixes-2026-11-19.md)。
 - release 的 `setApiBase` 拒绝不同于编译地址的值，登录页不显示服务器地址输入。
 - 服务端 `error/detail` 在展示前通过 `SensitiveDataRedactor` 移除 Bearer、token、password、secret 和 apiKey 值。
 - 客户端日志仅含 Ability 生命周期与页面加载错误，不记录 Token、密码、帧字节、完整响应或业务数据；release 应在真机日志复核。

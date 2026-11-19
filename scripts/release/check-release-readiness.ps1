@@ -29,11 +29,13 @@ if ($moduleConfigText -notmatch '"deviceTypes"\s*:\s*\[\s*"phone"\s*\]') {
 }
 
 $moduleBuildProfile = Get-Content -Raw -LiteralPath (Join-Path $projectRoot 'entry\build-profile.json5')
-if ($moduleBuildProfile -notmatch '"API_BASE_URL"\s*:\s*"@param:waveReleaseApiBaseUrl"') {
-  Add-Failure 'Release API base URL is not a required Hvigor parameter'
+$releaseFields = (($moduleBuildProfile | ConvertFrom-Json).buildOptionSet | Where-Object { $_.name -eq 'release' }).arkOptions.buildProfileFields
+if (-not $releaseFields -or $releaseFields.API_BASE_URL -match '^@param:' -or
+  [string]::IsNullOrWhiteSpace($releaseFields.API_BASE_URL)) {
+  Add-Failure 'Release API base URL must be a resolved literal'
 }
-foreach ($flag in @('ALLOW_CUSTOM_API_ADDRESS', 'ENABLE_MOCK_GRANT_UI', 'ENABLE_INTERNAL_DIAGNOSTICS')) {
-  if ($moduleBuildProfile -notmatch ('"' + $flag + '"\s*:\s*false')) {
+foreach ($flag in @('ALLOW_CUSTOM_API_ADDRESS', 'ENABLE_MOCK_GRANT_UI', 'ENABLE_INTERNAL_DIAGNOSTICS', 'DEMO_MODE')) {
+  if ($releaseFields.$flag -ne $false) {
     Add-Failure "Release flag $flag must be false"
   }
 }
@@ -45,12 +47,13 @@ if (-not $releaseOption.Success -or $releaseOption.Value -notmatch '"DEMO_MODE"\
 
 $productionApi = [string]$env:WAVE_RELEASE_API_BASE_URL
 if ([string]::IsNullOrWhiteSpace($productionApi)) {
-  $productionApi = 'https://wave-acvp-cloud.site/api/v1'
+  $productionApi = [string]$releaseFields.API_BASE_URL
   Write-Host "Using the built-in production API URL: $productionApi"
 }
 try { $uri = [System.Uri]::new($productionApi) } catch { Add-Failure 'Production API URL is invalid'; $uri = $null }
 if ($uri) {
   if ($uri.Scheme -ne 'https') { Add-Failure 'Production API must use HTTPS' }
+  if ($uri.UserInfo -or $uri.Query -or $uri.Fragment) { Add-Failure 'Production API must not include credentials, query or fragment' }
   if (-not $uri.AbsolutePath.TrimEnd('/').EndsWith('/api/v1')) { Add-Failure 'Production API must end in /api/v1' }
   $hostName = $uri.DnsSafeHost.ToLowerInvariant()
   if ($hostName -match '(^|\.)(example\.(com|net|org)|invalid|test)$') {

@@ -56,7 +56,7 @@ mobile\harmony\entry\build\default\outputs\default\entry-default-unsigned.hap
 
 ## 后端联调
 
-客户端只访问 WAVE-cloud `/api/v1`。debug 默认值位于 `entry/build-profile.json5`，debug 登录页可切换服务地址。Phone 上的 `127.0.0.1` 指向手机本身，联调时必须填手机可达的局域网地址或 HTTPS 域名，且保留 `/api/v1`。release 登录页不允许改址，默认使用 `https://wave-acvp-cloud.site/api/v1`；如需覆盖，由 Wrapper 从 `WAVE_RELEASE_API_BASE_URL` 注入地址。
+客户端只访问 WAVE-cloud `/api/v1`。debug 默认值位于 `entry/build-profile.json5`，debug 登录页可切换服务地址。Phone 上的 `127.0.0.1` 指向手机本身，联调时必须填手机可达的局域网地址或 HTTPS 域名，且保留 `/api/v1`。release 登录页不允许改址，默认使用 `https://wave-acvp-cloud.site/api/v1`；`entry/hvigorfile.ts` 统一处理覆盖值，优先级是 Hvigor 参数 `waveReleaseApiBaseUrl`、环境变量 `WAVE_RELEASE_API_BASE_URL`、release 配置默认值。覆盖值必须使用 HTTPS；非法地址在编译前失败。
 
 - debug 构建允许局域网 HTTP，用于本地调试。
 - release 构建默认使用 `https://wave-acvp-cloud.site/api/v1`；脚本会拒绝示例、内网、非 HTTPS 或不以 `/api/v1` 结尾的地址。运行时 `ApiClient.requireAllowedTransport()` 再拒绝非 HTTPS 和自定义改址。

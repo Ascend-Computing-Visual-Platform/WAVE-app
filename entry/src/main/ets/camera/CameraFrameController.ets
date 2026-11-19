@@ -25,6 +25,7 @@ export class CameraFrameController {
   private ready: boolean = false;
   private receivingPhoto: boolean = false;
   private releasing: boolean = false;
+  private releasePromise: Promise<void> | null = null;
 
   constructor(context: Context, listener: CameraFrameListener) {
     this.context = context;
@@ -67,9 +68,22 @@ export class CameraFrameController {
 
   async release(notify: boolean = true): Promise<void> {
     if (this.releasing) {
+      if (this.releasePromise) {
+        await this.releasePromise;
+      }
       return;
     }
     this.releasing = true;
+    this.releasePromise = this.releaseResources(notify);
+    try {
+      await this.releasePromise;
+    } finally {
+      this.releasePromise = null;
+      this.releasing = false;
+    }
+  }
+
+  private async releaseResources(notify: boolean): Promise<void> {
     this.ready = false;
     this.receivingPhoto = false;
     if (this.photoOutput) {
@@ -118,7 +132,6 @@ export class CameraFrameController {
     this.cameraInput = null;
     this.selectedDevice = null;
     this.inputErrorHandler = null;
-    this.releasing = false;
     if (notify) {
       this.listener.onStatus('摄像头已释放', false);
     }
@@ -151,7 +164,7 @@ export class CameraFrameController {
           `摄像头被系统中断或占用（${inputError.code.toString()}）；请释放占用后重试。`,
           false);
         setTimeout(() => {
-          this.release(false);
+          void this.release(false);
         }, 0);
       };
       this.cameraInput.on('error', selected, this.inputErrorHandler);
@@ -180,12 +193,11 @@ export class CameraFrameController {
   }
 
   private async handlePhoto(error: BusinessError, photo: camera.Photo): Promise<void> {
-    if (error) {
-      this.receivingPhoto = false;
-      this.listener.onStatus(`读取摄像头帧失败（${error.code.toString()}）`, this.ready);
-      return;
-    }
     try {
+      if (error) {
+        this.listener.onStatus(`读取摄像头帧失败（${error.code.toString()}）`, this.ready);
+        return;
+      }
       const component: image.Component = await photo.main.getComponent(image.ComponentType.JPEG);
       this.listener.onFrame(component.byteBuffer);
     } catch (readError) {

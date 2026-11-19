@@ -974,7 +974,11 @@ export struct DatasetCollectorPanel {
       const item: PendingImage = queue[index];
       this.setPendingStatus(item.id, 'uploading', '');
       try {
-        const jpeg: ArrayBuffer = this.buffers.get(item.id) ?? new ArrayBuffer(16);
+        // DemoCloud uses the filename only and never sends this buffer to the network.
+        const jpeg: ArrayBuffer | undefined = DEMO_BUILD ? new ArrayBuffer(1) : this.buffers.get(item.id);
+        if (!jpeg || jpeg.byteLength === 0) {
+          throw new Error('图片缓存已失效，请重新选择图片');
+        }
         const filename: string = item.key.length > 0 ?
           `IMG_${Date.now().toString()}_${item.key}.jpg` : `wave-dataset-${Date.now().toString()}.jpg`;
         const uploaded: DatasetUploadData = await this.service.upload(

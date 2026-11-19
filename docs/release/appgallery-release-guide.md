@@ -42,4 +42,16 @@ Repository variables：
 
 注意：CI 产出的是 OpenHarmony runtime 包（API 23），与商店现有 1.0.0 的 HarmonyOS runtime 不同。需要严格 HarmonyOS runtime 时，必须在 Windows/macOS 的 DevEco Studio 本地构建并签名。
 
+2026-11-19：CI 不再把 `phone` 改为 `default`。签名完成后、上传之前，新增 Python 3 包检查，解压检查 APP 内每个 HAP 的设备类型、release 标记、编译后 API 字符串及生成的 BuildProfile；失败时终止发布。该检查不替代签名校验、云真机测试或审核。公开 OpenHarmony SDK 修改后的完整 CI 流程尚需在 CI 验证；若 SDK 不支持 `phone`，应改用 HarmonyOS 构建环境，不能改回 `default` 绕过。
+
+本地检查最终包和启动回归（Python 3）：
+
+```powershell
+python -B -m unittest discover -s scripts/release -p 'test_*.py'
+python scripts/release/check-appgallery-package.py '<release.app>' --build-profile entry/build/default/generated/profile/default/BuildProfile.ets
+python scripts/release/smoke-emulator.py --hdc '<SDK>/toolchains/hdc.exe' --target '<hdc target>' --output release-evidence/startup-smoke
+```
+
+启动脚本要求已安装 WAVE 且处于未登录状态，执行三次冷启动和三次 Home/返回；同时检查页面树与当前进程日志。它不会安装应用、清除数据、同意隐私协议或登录。完整验收范围见 [本次审核修复记录](appgallery-fixes-2026-11-19.md)。
+
 
