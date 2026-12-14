@@ -1,42 +1,44 @@
-# HarmonyOS 移动端 MVP 架构
+# HarmonyOS Mobile MVP Architecture
 
-> 目标平台：HarmonyOS Phone
-> 工具链：DevEco Studio 6.1、HarmonyOS 6.1.1 / API 24、OHPM 6.1.2.285、Hvigor 6.24.4
-> 工程：独立仓库 `Ascend-Computing-Visual-Platform/WAVE-app`
+**English** · [简体中文](i18n/zh-CN/docs/mobile-architecture.md) · [繁體中文](i18n/zh-TW/docs/mobile-architecture.md) · [日本語](i18n/ja/docs/mobile-architecture.md) · [Français](i18n/fr/docs/mobile-architecture.md) · [Español](i18n/es/docs/mobile-architecture.md)
 
-## 产品范围
+> Target platform: HarmonyOS Phone
+> Toolchain: DevEco Studio 6.1, HarmonyOS 6.1.1 / API 24, OHPM 6.1.2.285, Hvigor 6.24.4
+> Project: standalone repository `Ascend-Computing-Visual-Platform/WAVE-app`
 
-首版是 WAVE-cloud 的手机控制台与摄像头云推理客户端，包含：
+## Product scope
 
-- 真实 WAVE 账号登录、Asset Store access token 恢复与 401 回登录；
-- 四个底部 Tab：首页、项目、任务、我的；
-- 工作区、根级项目、数据集、项目版本、模型、活动、Job 与 Mock 账户摘要；
-- 系统图片选择、JPEG 限尺转换、用户可写数据集上传与最近图片浏览；
-- Job 筛选和详情：进度、当前/历史指标、loss 折线、最近日志、时间、Provider/设备/费用边界、失败信息、结果、artifact 与 checkpoint；
-- 六步小屏训练向导：服务端真实模板限制、validate、quote、preview 与幂等 queued Job 创建；
-- 默认关闭、整数分、幂等可审计的 Mock 充值；
-- Camera Kit 后置预览、压缩 JPEG 抽帧、单在途背压、拥堵降速、owner-scoped ONNX Runtime 推理与检测框叠加；
-- 有界离线摘要、写操作禁用、网络恢复重同步、深色资源与安全区。
+The first release is a mobile console and camera cloud-inference client for WAVE-cloud, covering:
 
-项目文件夹递归、批量数据/模型上传、Workflow Canvas、标注、真实支付、视频流、端侧离线推理和完整分类/分割/跟踪视觉化不进入 MVP。单张数据集图片采集已进入 MVP。后端没有可审计 test-job 创建契约，因此“开始测试”明确禁用。
+- Real WAVE account login, Asset Store access-token recovery, and return-to-login on 401;
+- Four bottom tabs: Home, Projects, Tasks, and Me;
+- Summaries for workspaces, root-level projects, datasets, project versions, models, activity, jobs, and mock accounts;
+- System image picker, bounded JPEG resizing, uploads to user-writable datasets, and recent image browsing;
+- Job filtering and details: progress, current/historical metrics, loss chart, recent logs, timestamps, provider/device/cost boundaries, failure info, results, artifacts, and checkpoints;
+- 6-step small-screen training wizard: real server-side template constraints, validate, quote, preview, and idempotent queued Job creation;
+- Disabled-by-default, integer-cent, idempotent, auditable mock top-ups;
+- Camera Kit rear preview, compressed JPEG frame capture, single-in-flight backpressure, congestion throttling, owner-scoped ONNX Runtime inference, and bounding-box overlays;
+- Bounded offline summaries, disabled write actions when offline, resync on reconnect, dark-mode resources, and safe-area handling.
 
-## 信息架构
+Out of MVP scope: recursive project folders, batch data/model uploads, Workflow Canvas, annotation, real payments, video streaming, on-device offline inference, and full classification/segmentation/tracking visualizations. Single-image dataset collection is included in MVP. Because the backend lacks an auditable test-job creation contract, "Start Test" is explicitly disabled.
+
+## Information architecture
 
 ```text
 Navigation
-├── 登录：开发服务地址、用户名/密码、会话恢复
-└── 登录后 Tabs
-    ├── 首页：工作区、状态概览、快捷训练/摄像头/图片采集、需关注 Job、活动
-    ├── 项目：列表 → 项目详情 → 版本/数据/模型/Job/图片采集
-    │                 ├── 六步训练向导
-    │                 └── 摄像头云推理
-    ├── 任务：项目/状态筛选 → Job 详情/控制/结果/日志
-    └── 我的：账号、工作区、Mock 账本/SKU/quote/ledger、网络/隐私/构建、退出
+├── Login: dev server address, username/password, session recovery
+└── Authenticated Tabs
+    ├── Home: workspace, status overview, quick train/camera/image collection, attention jobs, activity
+    ├── Projects: list → project detail → versions/datasets/models/jobs/image collection
+    │                    ├── 6-step training wizard
+    │                    └── Camera cloud inference
+    ├── Tasks: project/status filters → job detail/control/results/logs
+    └── Me: account, workspace, mock ledger/SKU/quote/ledger, network/privacy/build, sign out
 ```
 
-`Navigation`/`NavPathStack` 管理详情和功能页，`Tabs` 固定承载四个主入口。
+`Navigation`/`NavPathStack` manages detail and workflow destinations, while `Tabs` anchors the four primary entry points.
 
-## 分层
+## Layers
 
 ```mermaid
 flowchart TD
@@ -56,57 +58,57 @@ flowchart TD
   Domain --> Mapper --> UI
 ```
 
-- `config/`：集中开发 API 默认值，页面不硬编码具体服务 URL。
-- `entryability/`：Stage 模型 `UIAbility`。
-- `pages/`：根 Navigation、登录、四 Tab、项目/Job/训练向导目的地。
-- `components/`：摄像头云推理与数据集图片采集垂直切片。
-- `models/`：显式 ArkTS interface，源码无 `any`/`unknown`。
-- `services/`：业务 API 组装；页面不创建 `HttpRequest`。
-- `security/`：Asset Store access token 生命周期。
-- `state/`：内存会话与脱敏摘要缓存。
-- `camera/`：动态权限、后置 Preview/PhotoOutput、JPEG 限尺二次压缩和资源释放。
-- `inference/`：detection bbox 的 crop/scale/rotation/mirror/contain/cover 纯函数。
+- `config/`: centralized dev API defaults; pages never hardcode specific service URLs.
+- `entryability/`: Stage-model `UIAbility`.
+- `pages/`: root Navigation, login, four tabs, and project/job/training-wizard destinations.
+- `components/`: vertical slices for camera cloud inference and dataset image collection.
+- `models/`: explicit ArkTS interfaces; zero `any`/`unknown` in source code.
+- `services/`: business API orchestration; pages never instantiate `HttpRequest`.
+- `security/`: Asset Store access-token lifecycle.
+- `state/`: in-memory session and sanitized summary cache.
+- `camera/`: runtime permissions, rear Preview/PhotoOutput, bounded JPEG re-compression, and resource cleanup.
+- `inference/`: pure functions for detection bbox crop/scale/rotation/mirror/contain/cover mapping.
 
-工程不包含 Android、Kotlin、Java 或 Compose 实现。
+This project contains no Android, Kotlin, Java, or Compose implementation.
 
-## 网络、会话与离线
+## Networking, sessions & offline mode
 
-- 登录是 form-urlencoded，业务请求集中添加 Bearer，推理与数据集图片上传使用 Network Kit multipart JPEG。
-- `ApiClient` 统一处理 HTTP 状态、`ok/error/detail` envelope、401/403、402、404、409、422、连接/读取超时和取消。
-- 所有 Network Kit request 都设置 connect/read timeout；页面隐藏/销毁会 `cancelAll`。非 DEBUG 构建只允许 HTTPS。
-- 服务端无 refresh token。真实 401 触发清除 Asset Store 和内存会话，回到登录；客户端不伪造 refresh。
-- 密码登录后清空，access token 只存 Asset Store/内存。错误文本不包含 Token、密码、Provider 凭据或原始帧。
-- 成功同步后，`SummaryCache` 写入脱敏的用户/工作区/项目/Job 摘要。后端不可达时显示缓存时间，禁用写操作，手动重试后恢复。
-- Job 前台立即同步并每 5 秒单飞轮询；后台停止。未将普通 WebSocket 冒充 Socket.IO。
+- Login uses `form-urlencoded`, business calls inject Bearer tokens centrally, and inference/dataset uploads use Network Kit multipart JPEG.
+- `ApiClient` uniformly handles HTTP status codes, `ok/error/detail` envelopes, 401/403, 402, 404, 409, 422, connect/read timeouts, and cancellation.
+- Every Network Kit request sets connect/read timeouts; hiding or destroying a page invokes `cancelAll`. Non-DEBUG builds allow HTTPS only.
+- The server issues no refresh token. A real 401 clears Asset Store and in-memory session state and returns to login; the client never fakes refresh.
+- Passwords are cleared after login; access tokens live only in Asset Store / memory. Error messages never expose tokens, passwords, provider credentials, or raw frames.
+- After successful sync, `SummaryCache` stores sanitized user/workspace/project/job summaries. When the backend is unreachable, cache timestamps are displayed, write actions are disabled, and manual retry restores connectivity.
+- Jobs sync immediately in the foreground and use single-flight 5-second polling; polling stops in the background. Plain WebSockets are never misrepresented as Socket.IO.
 
-## 训练与计费边界
+## Training & billing boundaries
 
-六步向导仅使用服务端返回的 task template/model/dataset format 组合，选择实际项目、数据集、项目版本和可支持模型；可选 checkpoint 也只显示后端校验白名单中的文件名。然后配置 epochs/batch/imgsz/optimizer/lr/workers，再选本地 GPU Agent、local Docker 或 ModelArts 契约。
+The 6-step wizard uses only server-returned task template/model/dataset format combinations to pick an actual project, dataset, project version, and supported model; optional checkpoints list only filenames from the backend allowlist. Users then configure `epochs`/`batch`/`imgsz`/`optimizer`/`lr`/`workers` and select a local GPU Agent, local Docker, or ModelArts contract.
 
-`/task-specs/validate`、`/compute/quote`、`/pipelines/preview` 都是真实只读控制面调用。确认后使用 user-scoped 稳定 `Idempotency-Key` 调用 `/pipelines/jobs`，重放返回同一 Job，参数冲突返回 409。返回状态是 queued，不会在手机端自动创建 ComputeSession 或宣称训练已开始。
+`/task-specs/validate`, `/compute/quote`, and `/pipelines/preview` are all real read-only control-plane calls. Upon confirmation, `/pipelines/jobs` is called with a stable user-scoped `Idempotency-Key` — replaying returns the same Job, and conflicting parameters return 409. The returned status is `queued`; the phone never auto-creates a `ComputeSession` or claims training has started.
 
-Mock 充值只接受有界整数分、验证当前用户、支持幂等重放/冲突、生成确定 ledger id，并由默认关闭的服务端开关保护。UI 固定显示：“当前为平台测试余额，不代表真实支付或可提现资产。”
+Mock top-up accepts only bounded integer cents, verifies the current user, supports idempotent replay/conflict detection, generates a deterministic ledger ID, and is guarded by a disabled-by-default server toggle. The UI always displays: "Platform test balance only; does not represent real payments or withdrawable funds."
 
-## 摄像头云推理
+## Camera cloud inference
 
 ```text
-用户选项目/项目内 ONNX 模型
-  → 用途说明与动态 CAMERA 授权
-  → 后置 Preview + PhotoOutput JPEG
-  → Image Kit 缩放（长边 ≤ 640）/重编码 quality 72
-  → 5/2/1/0.5 FPS 调度，单在途上传，RTT 拥堵降速
+User selects project / in-project ONNX model
+  → Usage notice & runtime CAMERA permission grant
+  → Rear Preview + PhotoOutput JPEG
+  → Image Kit resize (max side ≤ 640) / re-encode quality 72
+  → 5/2/1/0.5 FPS scheduler, single-in-flight upload, RTT congestion throttling
   → JWT POST /api/v1/deploy/inference
   → owner-scoped ONNX Runtime CPU
-  → request/model/task/image/prediction/latency 结构化结果
-  → detection bbox 坐标映射与 ArkUI 叠加
+  → Structured request/model/task/image/prediction/latency response
+  → Detection bbox coordinate mapping & ArkUI overlay
 ```
 
-客户端显示客户端 RTT、服务端总耗时、ONNX 耗时、有效 FPS、上传/跳过帧数、JPEG 字节和尺寸。上一请求未完成时跳过新帧。停止、页面隐藏、Surface 销毁或系统相机中断会停止调度、取消网络并释放 session/output/input。原始帧不落盘。
+The client displays client RTT, total server latency, ONNX latency, effective FPS, uploaded/skipped frame counts, JPEG bytes, and dimensions. New frames are skipped while a previous request is still in flight. Stopping, hiding the page, destroying the Surface, or a system camera interruption stops scheduling, cancels network requests, and releases session/output/input resources. Raw frames are never persisted to disk.
 
-`OverlayMapper` 是不依赖 UI/Camera 的纯函数，处理 center crop、cover/contain、0/90/180/270 旋转、水平镜像与 clamp。当前后置相机使用 rotation 0/mirror false；真机传感器方向和 Surface 行为仍需验收。
+`OverlayMapper` is a pure function with no UI/Camera dependencies, handling center crop, cover/contain, 0/90/180/270 rotation, horizontal mirroring, and clamping. Rear camera currently uses rotation 0 / mirror false; physical device sensor orientation and Surface behavior still require live verification.
 
-## 权限与隐私
+## Permissions & privacy
 
-只声明 `ohos.permission.INTERNET`、`ohos.permission.GET_NETWORK_INFO` 和 `ohos.permission.CAMERA`。相机页先展示上传用途，由用户主动触发系统授权；拒绝时提供重试/系统设置指引，不阻断其他页面。
+Only `ohos.permission.INTERNET`, `ohos.permission.GET_NETWORK_INFO`, and `ohos.permission.CAMERA` are declared. The camera screen explains upload usage first and waits for the user to trigger system authorization; if denied, it offers retry and system settings guidance without blocking other screens.
 
-手机端不直接访问数据库、OBS AK/SK、Provider Token、在线服务 API key 或签名私钥。高风险远程停止仍由服务端权限、固定 schema 和客户端二次确认约束。
+The phone client never directly accesses databases, OBS AK/SK, provider tokens, online serving API keys, or signing private keys. High-risk remote stop actions remain bounded by server-side authorization, fixed schemas, and client-side secondary confirmation.

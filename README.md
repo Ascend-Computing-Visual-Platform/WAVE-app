@@ -1,31 +1,33 @@
 # WAVE App
 
-WAVE 的独立 HarmonyOS 原生 Phone 客户端。工程使用 ArkTS、ArkUI、Stage/UIAbility、Navigation、Camera Kit、Asset Store Kit、Network Kit、Image Kit、OHPM 与 Hvigor Wrapper，不含 Android 实现。后端由独立的 [WAVE-cloud](https://github.com/Ascend-Computing-Visual-Platform/WAVE-cloud) 仓库提供。
+**English** · [简体中文](docs/i18n/zh-CN/README.md) · [繁體中文](docs/i18n/zh-TW/README.md) · [日本語](docs/i18n/ja/README.md) · [Français](docs/i18n/fr/README.md) · [Español](docs/i18n/es/README.md)
 
-## 已实现
+Standalone native HarmonyOS Phone client for WAVE. Built with ArkTS, ArkUI, Stage/UIAbility, Navigation, Camera Kit, Asset Store Kit, Network Kit, Image Kit, OHPM, and Hvigor Wrapper, with no Android implementation. Backend services are provided by the separate [WAVE-cloud](https://github.com/Ascend-Computing-Visual-Platform/WAVE-cloud) repository.
 
-| 功能 | 实现边界 |
+## Implemented
+
+| Feature | Implementation boundary |
 |---|---|
-| 登录与恢复 | 真实调用 `/api/v1/auth/login`、`/auth/me`；access token 只存 Asset Store，密码不落盘 |
-| 四 Tab 控制台 | 首页、项目、任务、我的；支持工作区切换、活动、离线摘要与重同步 |
-| 项目与任务 | 真实读取根级项目、数据集、版本、模型、Job；详情含指标/loss/日志/结果/artifact/checkpoint |
-| 数据集图片采集 | 选择本地图片、压缩为最长边 ≤1920 的 JPEG、二次确认后上传到用户可写数据集，并按当前 `preview_url` 契约浏览最近图片 |
-| 训练六步向导 | 使用服务端真实模板/组合与 checkpoint 白名单，执行 validate/quote/preview，确认后幂等创建 queued Job |
-| Job 控制 | pause/resume/retry/cancel 为固定 schema 控制面迁移；cloud stop 有二次确认并以后续 Provider 回写为准 |
-| Mock 账本 | 整数分、幂等键、唯一 ledger id、默认关闭；不是支付或 Provider 充值 |
-| 摄像头云推理 | 用户选项目/项目内 ONNX；后置预览；长边 ≤640 JPEG；5/2/1/0.5 FPS、单在途背压/拥堵降速；真实 owner-scoped ONNX Runtime；检测框叠加 |
-| 安全网络层 | 集中 Bearer/envelope/status/error/timeout/cancel；401 清会话；非 DEBUG 只允许 HTTPS |
-| 隐私与删除 | 首次启动先展示本地隐私政策/用户协议；同意前不读取 Token、不联网、不申请相机；支持撤回同意并清理本地凭据/摘要，以及提交可审计的账号与数据删除申请 |
+| Login & session recovery | Real calls to `/api/v1/auth/login` and `/auth/me`; access token stored only in Asset Store, passwords never persisted to disk |
+| 4-tab console | Home, Projects, Tasks, Me; supports workspace switching, activity feed, offline summaries, and resync |
+| Projects & tasks | Reads real root-level projects, datasets, versions, models, and jobs; details include metrics/loss/logs/results/artifacts/checkpoints |
+| Dataset image collection | Selects local images, compresses to JPEG with max side ≤1920, uploads to user-writable datasets after secondary confirmation, and browses recent images via the current `preview_url` contract |
+| 6-step training wizard | Uses real server-side template/combination and checkpoint allowlists; runs validate/quote/preview and idempotently creates a queued Job upon confirmation |
+| Job control | `pause`/`resume`/`retry`/`cancel` are fixed-schema control-plane transitions; cloud stop requires secondary confirmation and relies on subsequent provider callbacks |
+| Mock ledger | Integer cents, idempotency key, unique ledger id, disabled by default; not real payment or provider top-up |
+| Camera cloud inference | User selects project / in-project ONNX model; rear preview; JPEG max side ≤640; 5/2/1/0.5 FPS with single-in-flight backpressure and congestion throttling; real owner-scoped ONNX Runtime; bounding-box overlay |
+| Secure network layer | Centralized Bearer/envelope/status/error/timeout/cancel handling; clears session on 401; enforces HTTPS on non-DEBUG builds |
+| Privacy & account deletion | Displays local Privacy Policy / User Agreement on first launch; reads no tokens, makes no network calls, and requests no camera access before consent; supports withdrawing consent (clearing local credentials/summaries) and submitting auditable account & data deletion requests |
 
-“开始测试”目前禁用，因为 WAVE 后端尚无可审计的 test-job 创建/执行契约。queued 训练 Job 只表示已排队，真实执行仍需 Training Agent/Provider 层。
+"Start Test" is currently disabled because the WAVE backend does not yet provide an auditable test-job creation/execution contract. A `queued` training Job only means the job is queued; real execution still depends on the Training Agent / Provider layer.
 
-## 界面与演示构建
+## UI & demo build
 
-界面统一使用 `entry/src/main/ets/theme/WaveTheme.ets` 的设计系统（主色取自 WAVE Logo 紫色渐变）。录制功能展示视频时使用 `-p buildMode=demo` 构建：网络请求由内置演示云端应答，界面与正式构建一致；正式与调试构建不启用。详见 [演示构建与录制脚本](docs/demo-recording.md)。
+The UI uses a unified design system in `entry/src/main/ets/theme/WaveTheme.ets` (primary palette derived from the WAVE Logo purple gradient). To record feature showcase videos, build with `-p buildMode=demo`: network requests are answered by an embedded demo cloud with an identical UI to production builds; disabled in both release and debug builds. See [Demo Build & Recording Script](docs/demo-recording.md) for details.
 
-## 快速构建
+## Quick build
 
-前提：DevEco Studio 6.1 和 HarmonyOS API 24 SDK。若 DevEco 不在 `E:\DevEco Studio`，先设置 `DEVECO_STUDIO_HOME`。
+Prerequisites: DevEco Studio 6.1 and HarmonyOS API 24 SDK. If DevEco Studio is not installed at `E:\DevEco Studio`, set `DEVECO_STUDIO_HOME` first.
 
 ```powershell
 cd D:\GitHub\WAVE\repos\WAVE-app
@@ -35,44 +37,44 @@ cd D:\GitHub\WAVE\repos\WAVE-app
   -p module=entry@default -p buildMode=debug --no-daemon
 ```
 
-在 Pura 90 模拟器上构建、安装并启动（等价于 DevEco 里点 Run）：
+Build, install, and launch on the Pura 90 emulator (equivalent to clicking Run in DevEco):
 
 ```powershell
 .\scripts\run-on-emulator.ps1
 ```
 
-`unsigned debug HAP：entry\build\default\outputs\default\entry-default-unsigned.hap`；配好签名后同名目录下还有 `entry-default-signed.hap`。
+Unsigned debug HAP: `entry\build\default\outputs\default\entry-default-unsigned.hap` (once signing is configured, `entry-default-signed.hap` is produced in the same directory).
 
-debug Phone 联调时，登录页 API 地址必须是手机可达的 WAVE-cloud 地址并包含 `/api/v1`。回环地址只在后端与客户端位于同一设备时有效。release 构建隐藏自定义地址、Mock 写入和内部诊断，默认连接 `https://wave-acvp-cloud.site/api/v1`；如需覆盖，设置 `WAVE_RELEASE_API_BASE_URL`。`entry/hvigorfile.ts` 在构建阶段校验并注入地址，IDE 和命令行共用；不要把 `@param:` 占位符直接写入 `buildProfileFields`。
+During debug Phone testing, the API address on the login screen must be a WAVE-cloud address reachable from the phone and include `/api/v1`. Loopback addresses only work when the backend and client run on the same device. Release builds hide custom API addresses, mock writes, and internal diagnostics, connecting by default to `https://wave-acvp-cloud.site/api/v1`; set `WAVE_RELEASE_API_BASE_URL` to override. `entry/hvigorfile.ts` validates and injects the address at build time across both IDE and CLI builds — do not write `@param:` placeholders directly into `buildProfileFields`.
 
-## AppGallery 发布准备
+## AppGallery release readiness
 
-仓库不保存 Release 证书、Profile、密码、审核账号或 AGC 凭据。代码侧检查可直接运行：
+This repository never stores release certificates, profiles, passwords, review accounts, or AGC credentials. Code-side checks can be run directly:
 
 ```powershell
 ./scripts/release/check-repository-static.ps1
 ./scripts/release/run-code-linter.ps1
 ```
 
-配置发布主体确认的正式 HTTPS 后端与本地 DevEco Signing Config 后，使用 `scripts/release/build-release.ps1 -AssembleApp` 构建并校验 signed APP。未完成签名、真机、公网后端、法务/资质和 AGC 人工步骤前，不得称为可提交审核。
+After configuring the publisher-verified production HTTPS backend and local DevEco Signing Config, run `scripts/release/build-release.ps1 -AssembleApp` to build and verify the signed APP. Do not treat the package as review-ready until signing, physical device testing, public HTTPS backend, legal/qualification steps, and manual AGC steps are all complete.
 
-## 文档
+## Documentation
 
-- [API 审计](docs/mobile-api-audit.md)
-- [架构](docs/mobile-architecture.md)
-- [开发指南](docs/mobile-development.md)
-- [演示构建与录制脚本](docs/demo-recording.md)
-- [测试证据](docs/mobile-testing.md)
-- [已知限制](docs/mobile-known-limitations.md)
-- [发布执行指南](docs/release/appgallery-release-guide.md)
-- [严格人工顺序](docs/release/manual-actions.md)
-- [发布阻塞项](docs/release/release-blockers.md)
-- [隐私政策草案](docs/legal/privacy-policy-zh-CN.md)
-- [用户协议草案](docs/legal/user-agreement-zh-CN.md)
-- [删除指南草案](docs/legal/data-deletion-guide-zh-CN.md)
+- [API Audit](docs/mobile-api-audit.md)
+- [Architecture](docs/mobile-architecture.md)
+- [Development Guide](docs/mobile-development.md)
+- [Demo Build & Recording Script](docs/demo-recording.md)
+- [Testing Evidence](docs/mobile-testing.md)
+- [Known Limitations](docs/mobile-known-limitations.md)
+- [AppGallery Release Guide](docs/release/appgallery-release-guide.md)
+- [Strict Manual Action Order](docs/release/manual-actions.md)
+- [Release Blockers](docs/release/release-blockers.md)
+- [Privacy Policy Draft (zh-CN)](docs/legal/privacy-policy-zh-CN.md)
+- [User Agreement Draft (zh-CN)](docs/legal/user-agreement-zh-CN.md)
+- [Data Deletion Guide Draft (zh-CN)](docs/legal/data-deletion-guide-zh-CN.md)
 
-## 迁移说明
+## Migration notes
 
-主应用由 WAVE-cloud monorepo 的 `mobile/harmony` 迁入本仓库；原 WAVE Camera 原型的提交历史和 `prototype/web-preview` 网页预览继续保留。数据集图片浏览/上传场景已按正式客户端的 Asset Store 会话、集中网络层和 HTTPS 边界重新实现。
+The main application was migrated into this repository from `mobile/harmony` in the WAVE-cloud monorepo; commit history from the original WAVE Camera prototype and the `prototype/web-preview` web preview are preserved. The dataset image browsing and upload flow has been re-implemented under the production client's Asset Store session, centralized network layer, and HTTPS boundaries.
 
-当前 HAP 未签名，没有 Phone/模拟器验收证据。构建通过不代表 Camera Surface、权限、签名安装、真实手机网络或真实云训练已验证。
+The current HAP is unsigned and has no physical Phone / emulator full acceptance evidence. A passing build does not prove Camera Surface behavior, runtime permissions, signed installation, real mobile networking, or real cloud training.
